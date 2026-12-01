@@ -1,88 +1,272 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Київ сьогодні — курс і погода</title>
+  <title>Київ сьогодні — погода і курс</title>
+  <meta name="description" content="Погода в Києві з прогнозом на 3 дні, офіційний курс НБУ і конвертер валют.">
+  <meta name="theme-color" content="#0a0a0b">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
 
   <!-- ===== СТИЛІ (CSS) ===== -->
   <style>
+    /* Кольори ті самі, що в портфоліо */
     :root {
-      --bg: #1e2a48;
-      --card: #26355a;
-      --text: #f5f5f5;
-      --muted: #a9b4cc;
-      --accent: #ef8061;
-      --line: rgba(255, 255, 255, 0.1);
-      --good: #7ee2a8;
-      --bad: #ff8a8a;
+      --bg: #0a0a0b;
+      --surface: #131315;
+      --surface-2: #1a1a1d;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f4f2ee;
+      --muted: #9a958d;
+      --accent: #ff9f1c;
+      --accent-2: #ff5e3a;
+      --up: #ff6b6b;      /* курс виріс (гривня слабша) */
+      --down: #3ddc84;    /* курс знизився */
+      --font-head: "Unbounded", system-ui, sans-serif;
+      --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html { overflow-x: hidden; overflow-x: clip; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 32px 20px 64px;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
-    .wrap { max-width: 900px; margin: 0 auto; }
-    .back { color: var(--muted); text-decoration: none; font-size: 15px; }
-    .back:hover { color: var(--text); }
+    body::before {
+      content: "";
+      position: fixed; top: -220px; left: -160px;
+      width: 620px; height: 620px; border-radius: 50%;
+      background: var(--accent); filter: blur(150px); opacity: .22;
+      z-index: -1; pointer-events: none;
+    }
 
-    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 20px 0 24px; }
-    h1 { font-size: 36px; line-height: 1.1; margin: 0; }
-    .today { color: var(--muted); margin-top: 6px; }
+    button, input, select { font-family: inherit; color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+
+    .back {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--muted); text-decoration: none; font-size: 15px;
+      padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px;
+      transition: color .2s, background .2s;
+    }
+    .back:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+
+    /* ===== ЗАГОЛОВОК ===== */
+    header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; flex-wrap: wrap;
+      margin: 40px 0 32px;
+    }
+    .eyebrow {
+      font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--accent); margin: 0 0 12px;
+    }
+    h1 {
+      font-family: var(--font-head); font-weight: 800;
+      font-size: clamp(34px, 6vw, 60px); line-height: 1; letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+    .today { color: var(--muted); font-size: 17px; }
+    .today::first-letter { text-transform: uppercase; }
+
+    .head-right { display: flex; align-items: center; gap: 12px; }
+    .clock {
+      font-family: var(--font-head); font-weight: 700; font-size: 26px;
+      font-variant-numeric: tabular-nums;
+    }
     .refresh {
-      border: 2px solid var(--line); background: transparent; color: var(--text);
-      border-radius: 12px; padding: 10px 16px; font: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, .04);
+      font-weight: 700; font-size: 15px;
+      transition: background .2s;
     }
-    .refresh:hover { border-color: var(--accent); }
+    .refresh:hover { background: rgba(255, 255, 255, .1); }
+    .refresh .spin { display: inline-block; transition: transform .6s; }
+    .refresh.loading .spin { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .card { background: var(--card); border-radius: 20px; padding: 24px; }
-    .card h2 { font-size: 18px; margin: 0 0 16px; color: var(--muted); font-weight: 600; }
-
-    /* Погода */
-    .now { display: flex; align-items: center; gap: 16px; }
-    .now .icon { font-size: 64px; line-height: 1; }
-    .now .temp { font-size: 52px; font-weight: 700; line-height: 1; }
-    .now .desc { color: var(--muted); }
-    .days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
-    .day { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px; text-align: center; }
-    .day .name { color: var(--muted); font-size: 13px; }
-    .day .icon { font-size: 28px; }
-    .day .range { font-weight: 600; }
-
-    /* Курс валют */
-    .rate { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .rate:last-of-type { border-bottom: 0; }
-    .rate .cur { display: flex; align-items: center; gap: 10px; font-size: 18px; }
-    .rate .flag { font-size: 24px; }
-    .rate .value { font-size: 22px; font-weight: 700; }
-    .rate small { color: var(--muted); font-size: 13px; }
-
-    /* Конвертер */
-    .converter { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .converter input, .converter select {
-      height: 44px; border-radius: 12px; border: 2px solid var(--line);
-      background: transparent; color: var(--text); font: inherit; padding: 0 12px;
+    /* ===== СІТКА КАРТОК ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
     }
-    .converter input { width: 120px; }
-    .converter select option { color: #000; }
-    .converter .result { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px;
+      overflow: hidden;
+    }
+    .card h2 {
+      font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); margin: 0 0 20px;
+    }
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
 
-    .note { color: var(--muted); font-size: 13px; margin-top: 16px; }
-    .error { color: var(--bad); }
-    .loading { color: var(--muted); }
+    /* --- Погода зараз --- */
+    /* Плашки з деталями притиснуті до низу картки */
+    .weather, #weather { display: flex; flex-direction: column; }
+    #weather { flex: 1; }
+    #weather .stats { margin-top: auto; padding-top: 24px; }
+    .weather::after {
+      content: ""; position: absolute; right: -80px; top: -80px;
+      width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 159, 28, .28), transparent 65%);
+      pointer-events: none;
+    }
+    .now { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: relative; z-index: 1; }
+    .now .icon {
+      font-size: 88px; line-height: 1;
+      filter: drop-shadow(0 0 30px rgba(255, 180, 60, .45));
+      animation: float 5s ease-in-out infinite;
+    }
+    @keyframes float { 50% { transform: translateY(-8px); } }
+    .now .temp {
+      font-family: var(--font-head); font-weight: 800;
+      font-size: clamp(64px, 10vw, 104px); line-height: .9; letter-spacing: -0.04em;
+      background: linear-gradient(100deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .now .desc { font-size: 20px; font-weight: 600; margin-top: 8px; }
 
-    footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 28px; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; position: relative; z-index: 1; }
+    .stat {
+      padding: 10px 16px; border-radius: 16px;
+      background: rgba(255, 255, 255, .04); border: 1px solid var(--line);
+      font-size: 14px; color: var(--muted);
+    }
+    .stat b { color: var(--text); font-weight: 700; margin-left: 4px; }
+
+    /* --- Прогноз на 3 дні --- */
+    .days { display: grid; gap: 10px; }
+    .day {
+      display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px;
+      padding: 14px 16px; border-radius: 18px;
+      background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .day .name { font-weight: 700; }
+    .day .name::first-letter { text-transform: uppercase; }
+    .day .icon { font-size: 26px; }
+    .day .range { font-family: var(--font-head); font-weight: 700; font-size: 16px; text-align: right; min-width: 82px; }
+    .day .range span { color: var(--muted); font-weight: 500; }
+
+    /* Схід / захід сонця */
+    .sun { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .sun b { color: var(--text); font-family: var(--font-head); font-size: 15px; }
+
+    /* --- Курс валют: плитки --- */
+    .rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .rate {
+      padding: 20px; border-radius: 20px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      transition: border-color .25s, transform .25s;
+    }
+    .rate:hover { border-color: rgba(255, 159, 28, .35); transform: translateY(-3px); }
+    .rate .top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .rate .flag { font-size: 26px; line-height: 1; }
+    .rate .code { font-weight: 800; }
+    .rate .name { color: var(--muted); font-size: 12px; }
+    .rate .value { font-family: var(--font-head); font-weight: 700; font-size: 28px; letter-spacing: -0.02em; }
+    .rate .value small { font-family: var(--font-body); font-size: 15px; color: var(--muted); margin-left: 2px; }
+    .change { font-size: 13px; font-weight: 700; margin-top: 4px; }
+    .change.up { color: var(--up); }
+    .change.down { color: var(--down); }
+    .change.same { color: var(--muted); }
+
+    .note { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+
+    /* --- Конвертер --- */
+    .converter {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center; gap: 14px;
+    }
+    .conv-side {
+      min-width: 0;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 10px 10px 20px; border-radius: 20px;
+      background: var(--surface-2); border: 1.5px solid var(--line);
+      transition: border-color .2s;
+    }
+    .conv-side:focus-within { border-color: var(--accent); }
+    .conv-side input {
+      flex: 1; min-width: 0; width: 100%;
+      background: transparent; border: none; outline: none;
+      font-family: var(--font-head); font-weight: 700; font-size: 26px;
+    }
+    .conv-side select, .conv-side .uah {
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(255, 255, 255, .06); border: none;
+      font-weight: 800; font-size: 15px;
+    }
+    .conv-side select { cursor: pointer; color-scheme: dark; }
+    .conv-side output {
+      flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+      font-family: var(--font-head); font-weight: 700; font-size: 26px; color: var(--accent);
+    }
+    .swap {
+      width: 52px; height: 52px; border-radius: 50%; cursor: pointer;
+      border: 1px solid var(--line); background: rgba(255, 255, 255, .05);
+      font-size: 20px;
+      transition: transform .35s, background .2s;
+    }
+    .swap:hover { background: var(--accent); color: #140a02; transform: rotate(180deg); }
+
+    /* --- Завантаження і помилки --- */
+    .skeleton {
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 50%, rgba(255,255,255,.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .error { color: var(--up); margin: 0; }
+
+    footer {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      color: var(--muted); font-size: 13px; margin-top: 28px;
+    }
     footer a { color: var(--muted); }
+    footer a:hover { color: var(--text); }
 
-    @media (max-width: 700px) {
+    /* Плавна поява карток */
+    .card { animation: rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+    .card:nth-child(2) { animation-delay: .08s; }
+    .card:nth-child(3) { animation-delay: .16s; }
+    .card:nth-child(4) { animation-delay: .24s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
+    @media (max-width: 900px) {
       .grid { grid-template-columns: 1fr; }
-      h1 { font-size: 28px; }
+      .span-2, .span-3 { grid-column: span 1; }
+      .rates { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 20px 16px 48px; }
+      .card { padding: 22px 18px; border-radius: 24px; }
+      .converter { grid-template-columns: minmax(0, 1fr); }
+      .swap { justify-self: center; transform: rotate(90deg); }
+      .swap:hover { transform: rotate(270deg); }
+      .rate .value { font-size: 23px; }
+      .clock { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -94,36 +278,70 @@
 
     <header>
       <div>
-        <h1>Київ сьогодні 🌤️</h1>
+        <p class="eyebrow">Дашборд</p>
+        <h1>Київ сьогодні</h1>
         <div class="today" id="today"></div>
       </div>
-      <button class="refresh" id="refreshBtn">↻ Оновити</button>
+      <div class="head-right">
+        <span class="clock" id="clock"></span>
+        <button class="refresh" id="refreshBtn"><span class="spin">↻</span> Оновити</button>
+      </div>
     </header>
 
     <div class="grid">
-      <!-- Погода -->
-      <section class="card">
-        <h2>Погода</h2>
-        <div id="weather"><p class="loading">Завантажую погоду…</p></div>
+      <!-- Погода зараз -->
+      <section class="card weather span-2">
+        <h2>Погода зараз</h2>
+        <div id="weather">
+          <div class="skeleton" style="height:110px;max-width:360px"></div>
+          <div class="skeleton" style="height:42px;max-width:480px;margin-top:24px"></div>
+        </div>
       </section>
 
-      <!-- Курс валют -->
+      <!-- Прогноз -->
       <section class="card">
-        <h2>Курс НБУ</h2>
-        <div id="rates"><p class="loading">Завантажую курс…</p></div>
+        <h2>Прогноз</h2>
+        <div id="forecast">
+          <div class="skeleton" style="height:56px"></div>
+          <div class="skeleton" style="height:56px;margin-top:10px"></div>
+          <div class="skeleton" style="height:56px;margin-top:10px"></div>
+        </div>
+      </section>
 
-        <div class="converter" id="converter" hidden>
-          <input type="number" id="convAmount" value="100" min="0">
-          <select id="convCurrency"></select>
-          <span>=</span>
-          <span class="result" id="convResult">—</span>
+      <!-- Курс НБУ -->
+      <section class="card span-3">
+        <h2>Курс НБУ</h2>
+        <div id="rates" class="rates">
+          <div class="skeleton" style="height:120px"></div>
+          <div class="skeleton" style="height:120px"></div>
+          <div class="skeleton" style="height:120px"></div>
+          <div class="skeleton" style="height:120px"></div>
+        </div>
+        <p class="note" id="ratesNote"></p>
+      </section>
+
+      <!-- Конвертер -->
+      <section class="card span-3" id="converterCard" hidden>
+        <h2>Конвертер</h2>
+        <div class="converter">
+          <label class="conv-side">
+            <input type="number" id="convAmount" value="100" min="0" inputmode="decimal" aria-label="Сума">
+            <select id="convFrom" aria-label="З валюти"></select>
+          </label>
+          <button class="swap" id="swapBtn" type="button" aria-label="Поміняти напрямок">⇄</button>
+          <div class="conv-side">
+            <output id="convResult">—</output>
+            <select id="convTo" aria-label="У валюту"></select>
+          </div>
         </div>
       </section>
     </div>
 
     <footer>
-      Дані: <a href="https://bank.gov.ua/ua/open-data/api-dev" target="_blank">Національний банк України</a> ·
-      <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> ·
+      <span>
+        Дані: <a href="https://bank.gov.ua/ua/open-data/api-dev" target="_blank" rel="noopener">Національний банк України</a> ·
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+      </span>
       <span id="updated"></span>
     </footer>
   </div>
@@ -136,9 +354,9 @@
 
     // Які валюти показувати (коди як у НБУ) і їхні прапорці
     const CURRENCIES = [
-      { code: 'GBP', flag: '🇬🇧', name: 'Фунт стерлінгів' },
       { code: 'USD', flag: '🇺🇸', name: 'Долар США' },
       { code: 'EUR', flag: '🇪🇺', name: 'Євро' },
+      { code: 'GBP', flag: '🇬🇧', name: 'Фунт стерлінгів' },
       { code: 'PLN', flag: '🇵🇱', name: 'Злотий' },
     ];
 
@@ -147,8 +365,8 @@
     const WEATHER_URL =
       'https://api.open-meteo.com/v1/forecast' +
       '?latitude=' + CITY.lat + '&longitude=' + CITY.lon +
-      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m' +
-      '&daily=temperature_2m_max,temperature_2m_min,weather_code' +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m' +
+      '&daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset' +
       '&timezone=Europe%2FKyiv&forecast_days=3';
 
     // Оновлювати автоматично кожні 10 хвилин
@@ -169,114 +387,179 @@
     }
 
     // ---------- 2. ДАНІ, ЯКІ МИ ОТРИМАЛИ ----------
-    let rates = {};   // наприклад { USD: 41.5, EUR: 44.9, PLN: 10.4 }
+    let rates = { UAH: 1 };   // курс до гривні, напр. { UAH: 1, USD: 41.5, EUR: 44.9 }
+
+    const $ = (id) => document.getElementById(id);
+    const time = (iso) => iso.slice(11, 16);   // '2026-12-01T07:43' → '07:43'
 
     // ---------- 3. ПОГОДА ----------
     async function loadWeather() {
-      const box = document.getElementById('weather');
       try {
         // fetch — «сходити» за даними на іншу адресу. await — дочекатися відповіді.
         const response = await fetch(WEATHER_URL);
         if (!response.ok) throw new Error('Сервер відповів кодом ' + response.status);
         const data = await response.json();   // перетворюємо текст JSON на об'єкт
+        const c = data.current;
+        const [icon, desc] = weatherInfo(c.weather_code);
 
-        const [icon, desc] = weatherInfo(data.current.weather_code);
-        const days = data.daily.time.map((date, i) => {
-          const [dIcon] = weatherInfo(data.daily.weather_code[i]);
-          const name = i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра'
-            : new Date(date).toLocaleDateString('uk-UA', { weekday: 'long' });
-          return `
-            <div class="day">
-              <div class="name">${name}</div>
-              <div class="icon">${dIcon}</div>
-              <div class="range">${Math.round(data.daily.temperature_2m_max[i])}° / ${Math.round(data.daily.temperature_2m_min[i])}°</div>
-            </div>`;
-        }).join('');
-
-        box.innerHTML = `
+        $('weather').innerHTML = `
           <div class="now">
             <div class="icon">${icon}</div>
             <div>
-              <div class="temp">${Math.round(data.current.temperature_2m)}°</div>
-              <div class="desc">${desc} · відчувається як ${Math.round(data.current.apparent_temperature)}° · вітер ${Math.round(data.current.wind_speed_10m)} км/год</div>
+              <div class="temp">${Math.round(c.temperature_2m)}°</div>
+              <div class="desc">${desc}</div>
             </div>
           </div>
-          <div class="days">${days}</div>`;
+          <div class="stats">
+            <span class="stat">Відчувається як<b>${Math.round(c.apparent_temperature)}°</b></span>
+            <span class="stat">Вітер<b>${Math.round(c.wind_speed_10m)} км/год</b></span>
+            <span class="stat">Вологість<b>${Math.round(c.relative_humidity_2m)}%</b></span>
+          </div>`;
+
+        // Прогноз на 3 дні
+        const days = data.daily.time.map((date, i) => {
+          const [dIcon, dDesc] = weatherInfo(data.daily.weather_code[i]);
+          const name = i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра'
+            : new Date(date + 'T12:00').toLocaleDateString('uk-UA', { weekday: 'long' });
+          return `
+            <div class="day" title="${dDesc}">
+              <span class="name">${name}</span>
+              <span class="icon">${dIcon}</span>
+              <span class="range">${Math.round(data.daily.temperature_2m_max[i])}° <span>/ ${Math.round(data.daily.temperature_2m_min[i])}°</span></span>
+            </div>`;
+        }).join('');
+
+        $('forecast').innerHTML = `
+          <div class="days">${days}</div>
+          <div class="sun">
+            <span>🌅 Схід <b>${time(data.daily.sunrise[0])}</b></span>
+            <span>🌇 Захід <b>${time(data.daily.sunset[0])}</b></span>
+          </div>`;
       } catch (error) {
         // Якщо інтернету немає або сервіс не відповів — показуємо зрозуміле повідомлення
-        box.innerHTML = '<p class="error">Не вдалося завантажити погоду. Перевір інтернет і натисни «Оновити».</p>';
+        const msg = '<p class="error">Не вдалося завантажити погоду. Перевір інтернет і натисни «Оновити».</p>';
+        $('weather').innerHTML = msg;
+        $('forecast').innerHTML = '';
         console.error('Погода:', error);
       }
     }
 
     // ---------- 4. КУРС ВАЛЮТ ----------
+    // Дата 'дд.мм.рррр' мінус один день → 'ррррммдд' (такий формат хоче НБУ)
+    function previousDay(ddmmyyyy) {
+      const [d, m, y] = ddmmyyyy.split('.').map(Number);
+      const prev = new Date(y, m - 1, d - 1);
+      return prev.getFullYear() + String(prev.getMonth() + 1).padStart(2, '0') + String(prev.getDate()).padStart(2, '0');
+    }
+
     async function loadRates() {
-      const box = document.getElementById('rates');
       try {
         const response = await fetch(RATES_URL);
         if (!response.ok) throw new Error('Сервер відповів кодом ' + response.status);
         const data = await response.json();   // масив: [{ cc: 'USD', rate: 41.5, exchangedate: '12.11.2026', ... }, ...]
+        const date = data[0].exchangedate;
 
-        let date = '';
-        const rows = CURRENCIES.map(c => {
+        // Курс за попередній день, щоб показати зміну. Якщо не вийде — просто без стрілок.
+        let prev = [];
+        try {
+          const r = await fetch(RATES_URL + '&date=' + previousDay(date));
+          if (r.ok) prev = await r.json();
+        } catch (e) { /* не критично */ }
+
+        $('rates').innerHTML = CURRENCIES.map(c => {
           const item = data.find(x => x.cc === c.code);
           if (!item) return '';
           rates[c.code] = item.rate;
-          date = item.exchangedate;
+
+          const old = prev.find(x => x.cc === c.code);
+          let change = '';
+          if (old) {
+            const diff = item.rate - old.rate;
+            if (Math.abs(diff) < 0.005) change = '<div class="change same">без змін</div>';
+            else change = `<div class="change ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(2)} ₴ за день</div>`;
+          }
+
           return `
             <div class="rate">
-              <div class="cur"><span class="flag">${c.flag}</span><div>${c.code}<br><small>${c.name}</small></div></div>
-              <div class="value">${item.rate.toFixed(2)} ₴</div>
+              <div class="top">
+                <span class="flag">${c.flag}</span>
+                <div><div class="code">${c.code}</div><div class="name">${c.name}</div></div>
+              </div>
+              <div class="value">${item.rate.toFixed(2)}<small>₴</small></div>
+              ${change}
             </div>`;
         }).join('');
 
-        box.innerHTML = rows + `<p class="note">Офіційний курс на ${date}</p>`;
+        $('ratesNote').textContent = 'Офіційний курс на ' + date;
         setupConverter();
       } catch (error) {
-        box.innerHTML = '<p class="error">Не вдалося завантажити курс НБУ. Перевір інтернет і натисни «Оновити».</p>';
-        document.getElementById('converter').hidden = true;
+        $('rates').innerHTML = '<p class="error">Не вдалося завантажити курс НБУ. Перевір інтернет і натисни «Оновити».</p>';
+        $('ratesNote').textContent = '';
+        $('converterCard').hidden = true;
         console.error('Курс:', error);
       }
     }
 
-    // ---------- 5. КОНВЕРТЕР ----------
+    // ---------- 5. КОНВЕРТЕР (в обидва боки) ----------
     function setupConverter() {
-      const select = document.getElementById('convCurrency');
-      if (!select.options.length) {
-        CURRENCIES.forEach(c => select.add(new Option(c.code + ' → грн', c.code)));
-        select.addEventListener('change', convert);
-        document.getElementById('convAmount').addEventListener('input', convert);
+      const from = $('convFrom'), to = $('convTo');
+      if (!from.options.length) {
+        const list = [...CURRENCIES.map(c => c.code), 'UAH'];
+        list.forEach(code => {
+          from.add(new Option(code, code));
+          to.add(new Option(code, code));
+        });
+        from.value = 'USD';
+        to.value = 'UAH';
+        [from, to].forEach(s => s.addEventListener('change', convert));
+        $('convAmount').addEventListener('input', convert);
+        $('swapBtn').addEventListener('click', () => {
+          [from.value, to.value] = [to.value, from.value];
+          convert();
+        });
       }
-      document.getElementById('converter').hidden = false;
+      $('converterCard').hidden = false;
       convert();
     }
 
     function convert() {
-      const amount = Number(document.getElementById('convAmount').value) || 0;
-      const code = document.getElementById('convCurrency').value;
-      const result = amount * (rates[code] || 0);
-      document.getElementById('convResult').textContent =
-        result.toLocaleString('uk-UA', { maximumFractionDigits: 2 }) + ' ₴';
+      const amount = Number($('convAmount').value) || 0;
+      const from = $('convFrom').value, to = $('convTo').value;
+      // Спочатку в гривні, потім у потрібну валюту
+      const result = amount * rates[from] / rates[to];
+      $('convResult').textContent = result.toLocaleString('uk-UA', { maximumFractionDigits: 2 });
     }
 
     // ---------- 6. ЗАПУСК ----------
     function showToday() {
-      document.getElementById('today').textContent = new Date().toLocaleDateString('uk-UA', {
-        weekday: 'long', day: 'numeric', month: 'long',
+      $('today').textContent = new Date().toLocaleDateString('uk-UA', {
+        weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv',
+      });
+    }
+
+    // Годинник за київським часом
+    function tick() {
+      $('clock').textContent = new Date().toLocaleTimeString('uk-UA', {
+        hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv',
       });
     }
 
     async function loadAll() {
+      $('refreshBtn').classList.add('loading');
       showToday();
       // Обидва запити йдуть одночасно, а не по черзі
       await Promise.all([loadWeather(), loadRates()]);
-      document.getElementById('updated').textContent =
-        'оновлено о ' + new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+      $('updated').textContent =
+        'Оновлено о ' + new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+      $('refreshBtn').classList.remove('loading');
     }
 
-    document.getElementById('refreshBtn').addEventListener('click', loadAll);
+    $('refreshBtn').addEventListener('click', loadAll);
     setInterval(loadAll, AUTO_REFRESH_MINUTES * 60 * 1000);
+    setInterval(tick, 1000);
+    tick();
     loadAll();
   </script>
 </body>
+
 </html>
