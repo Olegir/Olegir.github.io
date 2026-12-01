@@ -126,6 +126,31 @@
     .counter button:hover { background: rgba(255, 255, 255, .12); }
     .counter output { min-width: 110px; text-align: center; font-weight: 700; font-size: 17px; }
 
+    /* Перемикач «Починаю не з 1-го числа» */
+    .switch { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; font-size: 15px; }
+    .switch input { position: absolute; opacity: 0; }
+    .switch .track {
+      width: 46px; height: 26px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(255, 255, 255, .1); position: relative; transition: background .25s;
+    }
+    .switch .track::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; border-radius: 50%; background: var(--text);
+      transition: transform .25s;
+    }
+    .switch input:checked + .track { background: var(--accent); }
+    .switch input:checked + .track::after { transform: translateX(20px); }
+    .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .partial-box { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+    .partial-box input[type="date"] {
+      font-family: inherit; font-size: 16px; font-weight: 600; color: var(--text);
+      background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 14px;
+      padding: 10px 14px; color-scheme: dark;
+    }
+    .partial-info { color: var(--muted); font-size: 14px; }
+    .partial-info b { color: var(--accent); }
+
     /* Варіанти (тарифи / кімнати) */
     .options { display: grid; gap: 10px; }
     .option {
@@ -236,15 +261,28 @@
 
         <!-- Режим «Робоче місце» -->
         <div id="deskMode">
+          <!-- Неповний місяць: старт не з 1-го числа -->
+          <div class="field">
+            <label class="switch">
+              <input type="checkbox" id="partial">
+              <span class="track"></span>
+              <span>Починаю не з 1-го числа</span>
+            </label>
+            <div class="partial-box" id="partialBox" hidden>
+              <input type="date" id="startDate">
+              <span class="partial-info" id="partialInfo"></span>
+            </div>
+          </div>
+
           <div class="field">
             <div class="slider-head">
-              <span class="label" style="margin:0">Скільки днів на місяць працюватимеш?</span>
+              <span class="label" style="margin:0" id="daysLabel">Скільки днів на місяць працюватимеш?</span>
             </div>
             <div class="slider-head">
               <span class="slider-value" id="daysValue">12<small>днів</small></span>
             </div>
             <input type="range" id="days" min="1" max="31" value="12">
-            <div class="ticks"><span>1</span><span>10</span><span>20</span><span>31</span></div>
+            <div class="ticks"><span>1</span><span id="tickMax">31</span></div>
           </div>
 
           <div class="field">
@@ -345,8 +383,32 @@
     let hours = 2;
     let roomDays = 1;
     let summaryText = "";        // текст для копіювання / Telegram
+    let partial = null;          // неповний місяць: { start, daysInMonth, left } або null
 
     const $ = (id) => document.getElementById(id);
+
+    const MONTH_NAMES = ["січня", "лютого", "березня", "квітня", "травня", "червня",
+                         "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+
+    // Неповний місяць: скільки днів лишилося до кінця (день початку теж рахується)
+    function readPartial() {
+      if (!$("partial").checked || !$("startDate").value) return null;
+      const [y, m, d] = $("startDate").value.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();   // 31 для грудня, 28/29 для лютого
+      if (d === 1) return null;                           // з 1-го числа = повний місяць
+      return { day: d, month: m - 1, daysInMonth, left: daysInMonth - d + 1 };
+    }
+
+    // Ціна місячного тарифу з урахуванням неповного місяця
+    // Приклад: $300 / 31 день × 11 днів = $106
+    function monthCost(price) {
+      return partial ? Math.round(price / partial.daysInMonth * partial.left) : price;
+    }
+
+    function periodText() {
+      return partial.day + "–" + partial.daysInMonth + " " + MONTH_NAMES[partial.month] +
+        " (" + plural(partial.left, "день", "дні", "днів") + ")";
+    }
 
     // =====================================================
     // 3. РОЗРАХУНКИ
@@ -382,7 +444,16 @@
           detail: combo.packs + " × пакет" + (combo.single ? " + " + plural(combo.single, "день", "дні", "днів") : ""),
         });
       }
-      MONTHLY.forEach((m) => list.push({ id: m.id, name: m.name, hint: m.hint, cost: m.price, detail: "фіксована ціна за місяць" }));
+      // Для днів і пакета наступні місяці коштують так само, як перший
+      list.forEach((v) => (v.full = v.cost));
+
+      MONTHLY.forEach((m) => list.push({
+        id: m.id, name: m.name,
+        hint: partial ? "$" + m.price + " / " + partial.daysInMonth + " × " + plural(partial.left, "день", "дні", "днів") : m.hint,
+        cost: monthCost(m.price),
+        full: m.price,
+        detail: partial ? "$" + m.price + " / " + partial.daysInMonth + " × " + partial.left + " = " + money(monthCost(m.price)) : "фіксована ціна за місяць",
+      }));
       return list;
     }
 
@@ -417,29 +488,42 @@
         btn.innerHTML =
           (v.id === cheapest.id ? '<span class="best-badge">Найвигідніше</span>' : "") +
           '<span class="name">' + v.name + "</span>" +
-          '<span class="cost">' + money(v.cost) + "<small>/ міс</small></span>" +
+          '<span class="cost">' + money(v.cost) + "<small>" + (partial ? "до кінця міс." : "/ міс") + "</small></span>" +
           '<span class="hint">' + v.hint + "</span>";
         btn.addEventListener("click", () => { deskChoice = v.id; render(); });
         box.appendChild(btn);
       });
 
       // Підсумок
-      const total = chosen.cost * months;
-      $("sumChoice").textContent = chosen.name + ", " + plural(days, "день", "дні", "днів") + " на місяць";
+      // Разом: перший (можливо неповний) місяць + решта повних місяців
+      const totalOf = (v) => v.cost + v.full * (months - 1);
+      const total = totalOf(chosen);
+      const daysCost = days * DAY_PRICE;
+      const daysTotal = daysCost * months;
+
+      $("sumChoice").textContent = chosen.name + ", " + plural(days, "день", "дні", "днів") + (partial ? " до кінця місяця" : " на місяць");
       setTotal(total);
-      $("per").textContent = months > 1 ? money(chosen.cost) + " × " + plural(months, "місяць", "місяці", "місяців") : "за 1 місяць";
+
+      if (partial) {
+        $("per").textContent = months > 1
+          ? money(chosen.cost) + " за неповний місяць + " + money(chosen.full) + " × " + plural(months - 1, "місяць", "місяці", "місяців")
+          : "за неповний місяць";
+      } else {
+        $("per").textContent = months > 1 ? money(chosen.cost) + " × " + plural(months, "місяць", "місяці", "місяців") : "за 1 місяць";
+      }
+
       $("rows").innerHTML =
         row("Тариф", chosen.name) +
+        (partial ? row("Перший місяць", periodText()) : "") +
         row("Розрахунок", chosen.detail) +
         row("Термін", plural(months, "місяць", "місяці", "місяців"));
 
       // Підказка про економію
       if (chosen.id === cheapest.id) {
-        const daysCost = days * DAY_PRICE;
-        const save = (daysCost - chosen.cost) * months;
+        const save = daysTotal - total;
         showTip(save > 0 ? "Порівняно з оплатою по днях економиш " + money(save) + "." : "");
       } else if (["days", "pack", "month"].includes(chosen.id)) {
-        showTip("Варіант «" + cheapest.name + "» дешевший на " + money((chosen.cost - cheapest.cost) * months) + ".");
+        showTip("Варіант «" + cheapest.name + "» дешевший на " + money(total - totalOf(cheapest)) + ".");
       } else {
         showTip("");
       }
@@ -447,7 +531,8 @@
       summaryText =
         "Розрахунок вартості\n" +
         "Тариф: " + chosen.name + "\n" +
-        "Днів на місяць: " + days + "\n" +
+        (partial ? "Перший місяць: " + periodText() + "\n" : "") +
+        "Днів роботи: " + days + (partial ? " (до кінця місяця)" : " на місяць") + "\n" +
         "Термін: " + plural(months, "місяць", "місяці", "місяців") + "\n" +
         "Разом: " + money(total);
     }
@@ -549,12 +634,42 @@
       });
     });
 
+    function showDays() {
+      $("daysValue").innerHTML = days + "<small>" + plural(days, "день", "дні", "днів").split(" ")[1] + "</small>";
+      paintSlider($("days"));
+    }
+
     $("days").addEventListener("input", (e) => {
       days = +e.target.value;
-      $("daysValue").innerHTML = days + "<small>" + plural(days, "день", "дні", "днів").split(" ")[1] + "</small>";
-      paintSlider(e.target);
+      showDays();
       render();
     });
+
+    // Неповний місяць: перемикач і вибір дати
+    function updatePartial() {
+      $("partialBox").hidden = !$("partial").checked;
+      partial = readPartial();
+
+      // Повзунок днів не може бути більшим за днів до кінця місяця
+      const max = partial ? partial.left : 31;
+      $("days").max = max;
+      $("tickMax").textContent = max;
+      if (days > max) { days = max; $("days").value = max; }
+      $("daysLabel").textContent = partial ? "Скільки днів працюватимеш до кінця місяця?" : "Скільки днів на місяць працюватимеш?";
+
+      if (!$("partial").checked) $("partialInfo").innerHTML = "";
+      else if (!partial) $("partialInfo").innerHTML = "З 1-го числа рахується повний місяць";
+      else $("partialInfo").innerHTML = "До кінця місяця: <b>" + plural(partial.left, "день", "дні", "днів") + "</b> з " + partial.daysInMonth;
+
+      showDays();
+      render();
+    }
+
+    // За замовчуванням у календарі сьогоднішня дата
+    const today = new Date();
+    $("startDate").value = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    $("partial").addEventListener("change", updatePartial);
+    $("startDate").addEventListener("input", updatePartial);
 
     $("hours").addEventListener("input", (e) => {
       hours = +e.target.value;
