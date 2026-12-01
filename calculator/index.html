@@ -1,311 +1,591 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Калькулятор коворкінгу — Креативний Квартал</title>
+  <meta name="description" content="Скільки коштує місце чи переговорна в Креативному Кварталі. Калькулятор підбирає найвигідніший тариф.">
+  <meta name="theme-color" content="#0a0a0b">
 
-  <!-- ===== СТИЛІ (CSS) — як калькулятор виглядає ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+
   <style>
+    /* ===== КОЛЬОРИ (ті самі, що в портфоліо) ===== */
     :root {
-      --bg: #1e2a48;
-      --card: #26355a;
-      --text: #f5f5f5;
-      --muted: #a9b4cc;
-      --accent: #ef8061;
-      --line: rgba(255, 255, 255, 0.1);
+      --bg: #0a0a0b;
+      --surface: #131315;
+      --surface-2: #1a1a1d;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f4f2ee;
+      --muted: #9a958d;
+      --accent: #ff9f1c;
+      --accent-2: #ff5e3a;
+      --good: #3ddc84;
+      --font-head: "Unbounded", system-ui, sans-serif;
+      --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html { overflow-x: hidden; overflow-x: clip; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 32px 20px 64px;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    /* Тепла пляма світла на фоні */
+    body::before {
+      content: "";
+      position: fixed; top: -200px; right: -200px;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: var(--accent); filter: blur(140px); opacity: .25;
+      z-index: -1; pointer-events: none;
     }
 
-    .wrap { max-width: 520px; margin: 0 auto; }
+    button { font-family: inherit; color: inherit; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 80px; }
 
-    .back { color: var(--muted); text-decoration: none; font-size: 15px; }
-    .back:hover { color: var(--text); }
-
-    h1 { font-size: 32px; line-height: 1.2; margin: 20px 0 8px; }
-    .subtitle { color: var(--muted); margin: 0 0 28px; }
-
-    .card {
-      background: var(--card);
-      border-radius: 20px;
-      padding: 24px;
+    .back {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--muted); text-decoration: none; font-size: 15px;
+      padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px;
+      transition: color .2s, background .2s;
     }
+    .back:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
 
-    .field { margin-bottom: 22px; }
-    .label { display: block; font-weight: 600; margin-bottom: 10px; }
-
-    /* Кнопки вибору тарифу */
-    .tariffs { display: grid; gap: 10px; }
-    .tariff {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 2px solid var(--line);
-      background: transparent;
-      color: var(--text);
-      font-size: 16px;
-      cursor: pointer;
-      text-align: left;
+    .eyebrow {
+      font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--accent); margin: 40px 0 12px;
     }
-    .tariff small { color: var(--muted); font-size: 14px; }
-    .tariff.active { border-color: var(--accent); background: rgba(239, 128, 97, 0.12); }
+    h1 {
+      font-family: var(--font-head); font-weight: 800;
+      font-size: clamp(30px, 5vw, 52px); line-height: 1.05; letter-spacing: -0.02em;
+      margin: 0 0 14px;
+    }
+    .subtitle { color: var(--muted); font-size: 18px; margin: 0 0 36px; max-width: 560px; }
 
-    /* Кількість: кнопки − і + */
-    .counter { display: flex; align-items: center; gap: 12px; }
+    /* ===== ПЕРЕМИКАЧ РЕЖИМІВ ===== */
+    .modes {
+      display: inline-flex; padding: 6px; gap: 4px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+      margin-bottom: 24px;
+    }
+    .mode {
+      border: none; background: transparent; cursor: pointer;
+      padding: 12px 22px; border-radius: 999px;
+      font-size: 15px; font-weight: 700; color: var(--muted);
+      transition: background .25s, color .25s;
+    }
+    .mode.active { background: var(--text); color: var(--bg); }
+
+    /* ===== СІТКА: налаштування ліворуч, підсумок праворуч ===== */
+    .layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 28px; padding: 28px;
+    }
+    .label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+    .field + .field { margin-top: 32px; }
+
+    /* Повзунок */
+    .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+    .slider-value { font-family: var(--font-head); font-size: 34px; font-weight: 700; color: var(--accent); }
+    .slider-value small { font-family: var(--font-body); font-size: 15px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 8px; border-radius: 999px; outline: none;
+      background: linear-gradient(90deg, var(--accent) var(--fill, 50%), rgba(255, 255, 255, .08) var(--fill, 50%));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--text); border: 5px solid var(--accent); cursor: pointer;
+      box-shadow: 0 0 0 6px rgba(255, 159, 28, .15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--text); border: 5px solid var(--accent); cursor: pointer;
+    }
+    .ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+    /* Лічильник − / + */
+    .counter { display: inline-flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 16px; }
     .counter button {
-      width: 44px; height: 44px;
-      border-radius: 12px;
-      border: none;
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text);
-      font-size: 22px;
-      cursor: pointer;
+      width: 42px; height: 42px; border-radius: 12px; border: none; cursor: pointer;
+      background: rgba(255, 255, 255, .06); font-size: 20px;
+      transition: background .2s;
     }
-    .counter input {
-      width: 80px; height: 44px;
-      text-align: center;
-      font-size: 18px;
-      border-radius: 12px;
-      border: 2px solid var(--line);
-      background: transparent;
-      color: var(--text);
-    }
-    .unit { color: var(--muted); }
+    .counter button:hover { background: rgba(255, 255, 255, .12); }
+    .counter output { min-width: 110px; text-align: center; font-weight: 700; font-size: 17px; }
 
-    /* Додаткові послуги */
-    .extra {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      cursor: pointer;
+    /* Варіанти (тарифи / кімнати) */
+    .options { display: grid; gap: 10px; }
+    .option {
+      position: relative;
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px;
+      width: 100%; text-align: left; cursor: pointer;
+      padding: 16px 18px; border-radius: 18px;
+      border: 1.5px solid var(--line); background: var(--surface-2);
+      transition: border-color .2s, background .2s, transform .2s;
     }
-    .extra input { width: 20px; height: 20px; accent-color: var(--accent); }
-    .extra span:last-child { margin-left: auto; color: var(--muted); }
+    .option:hover { border-color: rgba(255, 255, 255, .2); }
+    .option.active { border-color: var(--accent); background: rgba(255, 159, 28, .08); }
+    .option .name { font-weight: 700; font-size: 16px; }
+    .option .hint { grid-column: 1; color: var(--muted); font-size: 13px; }
+    .option .cost { grid-row: span 2; font-family: var(--font-head); font-weight: 700; font-size: 20px; text-align: right; }
+    .option .cost small { display: block; font-family: var(--font-body); font-size: 12px; color: var(--muted); font-weight: 500; }
+    .best-badge {
+      position: absolute; top: -10px; right: 16px;
+      font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--good); color: #062b14;
+    }
 
-    /* Підсумок */
-    .summary { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 6px; }
-    .row { display: flex; justify-content: space-between; color: var(--muted); margin: 6px 0; }
-    .row.discount { color: #7ee2a8; }
+    /* ===== ПІДСУМОК ===== */
+    .summary { position: sticky; top: 24px; overflow: hidden; }
+    .summary::before {
+      content: ""; position: absolute; inset: auto -40% -60% -40%; height: 260px;
+      background: radial-gradient(ellipse, rgba(255, 120, 40, .3), transparent 65%);
+      pointer-events: none;
+    }
+    .summary > * { position: relative; }
+    .sum-title { color: var(--muted); font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+    .sum-choice { font-weight: 700; font-size: 18px; margin: 0 0 22px; }
     .total {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-top: 12px;
-      font-size: 18px;
+      font-family: var(--font-head); font-weight: 800;
+      font-size: clamp(48px, 7vw, 68px); line-height: 1; letter-spacing: -0.03em;
+      background: linear-gradient(100deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      margin-bottom: 8px;
     }
-    .total strong { font-size: 36px; color: var(--accent); }
+    .per { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+    .rows { border-top: 1px solid var(--line); padding-top: 16px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); margin: 8px 0; font-size: 15px; }
+    .row b { color: var(--text); font-weight: 600; }
 
-    .note { color: var(--muted); font-size: 13px; margin-top: 16px; text-align: center; }
+    .tip {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin-top: 20px; padding: 14px 16px; border-radius: 16px;
+      background: rgba(61, 220, 132, .08); border: 1px solid rgba(61, 220, 132, .25);
+      font-size: 14px;
+    }
+    .tip::before { content: "✦"; color: var(--good); }
+
+    .included { margin-top: 20px; font-size: 14px; color: var(--muted); }
+    .included::before { content: "✓ "; color: var(--good); font-weight: 700; }
+
+    .actions { display: grid; gap: 10px; margin-top: 24px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px 22px; border-radius: 999px; border: none; cursor: pointer;
+      font-weight: 700; font-size: 15px; text-decoration: none;
+      transition: transform .2s, box-shadow .2s, background .2s;
+    }
+    .btn.primary { background: linear-gradient(100deg, var(--accent), var(--accent-2)); color: #140a02; }
+    .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255, 120, 40, .35); }
+    .btn.ghost { background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: var(--text); }
+    .btn.ghost:hover { background: rgba(255, 255, 255, .1); }
+
+    .note { color: var(--muted); font-size: 13px; margin-top: 18px; text-align: center; }
+
+    /* Цифри плавно «блимають» при зміні */
+    .bump { animation: bump .35s ease; }
+    @keyframes bump { 40% { transform: scale(1.04); } }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .summary { position: static; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 20px 16px 60px; }
+      .panel { padding: 22px 18px; border-radius: 24px; }
+      .mode { padding: 11px 16px; font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 
 <body>
-  <!-- ===== HTML — що є на сторінці ===== -->
   <div class="wrap">
     <a href="../" class="back">← До портфоліо</a>
 
-    <h1>Скільки коштує місце в Креативному Кварталі?</h1>
-    <p class="subtitle">Обери тариф і термін — сума порахується одразу.</p>
+    <p class="eyebrow">Креативний Квартал</p>
+    <h1>Скільки коштує коворкінг?</h1>
+    <p class="subtitle">Обери, що потрібно, і калькулятор сам підкаже найвигідніший варіант.</p>
 
-    <div class="card">
+    <!-- Перемикач: робоче місце або кімната -->
+    <div class="modes" role="tablist">
+      <button class="mode active" data-mode="desk" role="tab">Робоче місце</button>
+      <button class="mode" data-mode="room" role="tab">Переговорні</button>
+    </div>
 
-      <div class="field">
-        <span class="label">Тариф</span>
-        <!-- Кнопки тарифів створює JavaScript нижче -->
-        <div class="tariffs" id="tariffs"></div>
-      </div>
+    <div class="layout">
 
-      <div class="field">
-        <span class="label">Скільки?</span>
-        <div class="counter">
-          <button type="button" id="minus">−</button>
-          <input type="number" id="amount" value="1" min="1">
-          <button type="button" id="plus">+</button>
-          <span class="unit" id="unit">днів</span>
+      <!-- ===== ЛІВА ПАНЕЛЬ: налаштування ===== -->
+      <div class="panel">
+
+        <!-- Режим «Робоче місце» -->
+        <div id="deskMode">
+          <div class="field">
+            <div class="slider-head">
+              <span class="label" style="margin:0">Скільки днів на місяць працюватимеш?</span>
+            </div>
+            <div class="slider-head">
+              <span class="slider-value" id="daysValue">12<small>днів</small></span>
+            </div>
+            <input type="range" id="days" min="1" max="31" value="12">
+            <div class="ticks"><span>1</span><span>10</span><span>20</span><span>31</span></div>
+          </div>
+
+          <div class="field">
+            <span class="label">Тариф (ціна за місяць при такій кількості днів)</span>
+            <div class="options" id="deskOptions"></div>
+          </div>
+
+          <div class="field">
+            <span class="label">На скільки місяців?</span>
+            <div class="counter">
+              <button type="button" id="monthsMinus" aria-label="Менше">−</button>
+              <output id="monthsValue">1 місяць</output>
+              <button type="button" id="monthsPlus" aria-label="Більше">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Режим «Переговорні» -->
+        <div id="roomMode" hidden>
+          <div class="field">
+            <span class="label">Кімната</span>
+            <div class="options" id="roomOptions"></div>
+          </div>
+
+          <div class="field">
+            <div class="slider-head">
+              <span class="label" style="margin:0">Скільки годин потрібна кімната?</span>
+            </div>
+            <div class="slider-head">
+              <span class="slider-value" id="hoursValue">2<small>години</small></span>
+            </div>
+            <input type="range" id="hours" min="1" max="9" value="2">
+            <div class="ticks"><span>1 год</span><span>Весь день 9:00–18:00</span></div>
+          </div>
+
+          <div class="field">
+            <span class="label">Скільки разів (днів)?</span>
+            <div class="counter">
+              <button type="button" id="roomDaysMinus" aria-label="Менше">−</button>
+              <output id="roomDaysValue">1 день</output>
+              <button type="button" id="roomDaysPlus" aria-label="Більше">+</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="field">
-        <span class="label">Додатково</span>
-        <!-- Галочки послуг створює JavaScript нижче -->
-        <div id="extras"></div>
-      </div>
+      <!-- ===== ПРАВА ПАНЕЛЬ: підсумок ===== -->
+      <aside class="panel summary">
+        <p class="sum-title">Твій вибір</p>
+        <p class="sum-choice" id="sumChoice">—</p>
+        <div class="total" id="total">$0</div>
+        <div class="per" id="per"></div>
+        <div class="rows" id="rows"></div>
+        <div class="tip" id="tip" hidden></div>
+        <p class="included">Усі послуги входять у вартість</p>
 
-      <div class="summary">
-        <div class="row"><span>Тариф</span><span id="base">0$</span></div>
-        <div class="row"><span>Додатково</span><span id="extrasSum">0$</span></div>
-        <div class="row discount" id="discountRow" hidden>
-          <span id="discountLabel">Знижка</span><span id="discount">0$</span>
+        <div class="actions">
+          <a class="btn primary" id="telegramBtn" target="_blank" rel="noopener">Надіслати в Telegram →</a>
+          <button class="btn ghost" id="copyBtn" type="button">Скопіювати розрахунок</button>
         </div>
-        <div class="total"><span>Разом</span><strong id="total">0$</strong></div>
-      </div>
-
-      <p class="note">Ціни орієнтовні. Точну вартість уточнюй на рецепції.</p>
+        <p class="note">Ціни орієнтовні. Точну вартість уточнюй на рецепції.</p>
+      </aside>
     </div>
   </div>
 
-  <!-- ===== JAVASCRIPT — логіка: що відбувається при кліках і як рахується сума ===== -->
   <script>
-    // ---------- 1. ДАНІ: тарифи й ціни. Міняй цифри тут ----------
-    const TARIFFS = [
-      { id: "day",     name: "Гостьовий день",               price: 25,  unit: "day" },
-      { id: "flex",    name: "Нефіксоване місце (місяць)",   price: 300, unit: "month" },
-      { id: "fixed",   name: "Фіксоване місце (місяць)",     price: 325, unit: "month" },
-      { id: "meeting", name: "Переговорна кімната",          price: 40,  unit: "hour" },
+    // =====================================================
+    // 1. ЦІНИ. Міняй цифри тут, усе інше перерахується саме
+    // =====================================================
+
+    const DAY_PRICE = 25;        // один гостьовий день
+    const PACK_DAYS = 10;        // скільки днів у пакеті
+    const PACK_PRICE = 200;      // ціна пакета
+
+    // Місячні тарифи
+    const MONTHLY = [
+      { id: "month",     name: "Місяць",    hint: "Безлімітний доступ на місяць", price: 300 },
+      { id: "dedicated", name: "Dedicated", hint: "Закріплене за тобою місце",    price: 325 },
+      { id: "roaming",   name: "Roaming",   hint: "Місячний тариф",               price: 350 },
     ];
 
-    // Додаткові послуги: ціна за кожну одиницю часу (день / місяць / годину)
-    const EXTRAS = [
-      { id: "locker", name: "Особиста шафка",   price: { day: 0,  month: 0, hour: 0 } },
-      { id: "coffee", name: "Безлімітна кава",  price: { day: 0,  month: 0, hour: 40 } },
-
+    // Кімнати: ціна за годину і за весь день (9:00–18:00)
+    const ROOMS = [
+      { id: "skype", name: "Скайп-рум",          hint: "Для дзвінків",   hour: 10, day: 70 },
+      { id: "small", name: "Переговорна до 6",   hint: "2–6 людей",      hour: 20, day: 140 },
+      { id: "big",   name: "Переговорна до 12",  hint: "7–12 людей",     hour: 40, day: 280 },
     ];
+    const FULL_DAY_HOURS = 9;    // з 9:00 до 18:00
 
-    // Знижки: якщо кількість ≥ min, то мінус percent відсотків від тарифу
-    const DISCOUNTS = {
-      day:   { min: 10, percent: 10 },   // від 10 днів — 10%
-      month: { min: 3,  percent: 15 },   // від 3 місяців — 15%
-      hour:  { min: 5,  percent: 10 },   // від 5 годин — 10%
-    };
+    // =====================================================
+    // 2. СТАН: що зараз вибрав користувач
+    // =====================================================
+    let mode = "desk";
+    let days = 12;
+    let months = 1;
+    let deskChoice = null;       // null = автоматично найвигідніший
+    let roomChoice = "small";
+    let hours = 2;
+    let roomDays = 1;
+    let summaryText = "";        // текст для копіювання / Telegram
 
-    // Як писати одиниці часу українською
-    const UNIT_WORDS = { day: "днів", month: "місяців", hour: "годин" };
+    const $ = (id) => document.getElementById(id);
 
-    // ---------- 2. СТАН: що зараз вибрав користувач ----------
-    let selectedTariff = TARIFFS[0];
+    // =====================================================
+    // 3. РОЗРАХУНКИ
+    // =====================================================
 
-    // ---------- 3. Знаходимо елементи на сторінці ----------
-    const tariffsBox  = document.getElementById("tariffs");
-    const extrasBox   = document.getElementById("extras");
-    const amountInput = document.getElementById("amount");
-
-    // ---------- 4. Малюємо кнопки тарифів ----------
-    TARIFFS.forEach(function (tariff) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "tariff";
-      button.innerHTML = tariff.name + " <small>" + formatMoney(tariff.price) + "</small>";
-
-      button.addEventListener("click", function () {
-        selectedTariff = tariff;
-        document.querySelectorAll(".tariff").forEach(function (b) { b.classList.remove("active"); });
-        button.classList.add("active");
-        calculate();
-      });
-
-      tariffsBox.appendChild(button);
-    });
-    tariffsBox.firstChild.classList.add("active");
-
-    // ---------- 5. Малюємо галочки додаткових послуг ----------
-    EXTRAS.forEach(function (extra) {
-      const label = document.createElement("label");
-      label.className = "extra";
-      label.innerHTML =
-        '<input type="checkbox" data-id="' + extra.id + '">' +
-        "<span>" + extra.name + "</span>" +
-        '<span class="extra-price"></span>';
-      label.querySelector("input").addEventListener("change", calculate);
-      extrasBox.appendChild(label);
-    });
-
-    // ---------- 6. Кнопки − і + та ручне введення ----------
-    document.getElementById("minus").addEventListener("click", function () {
-      amountInput.value = Math.max(1, getAmount() - 1);
-      calculate();
-    });
-    document.getElementById("plus").addEventListener("click", function () {
-      amountInput.value = getAmount() + 1;
-      calculate();
-    });
-    amountInput.addEventListener("input", calculate);
-
-    // ---------- 7. ГОЛОВНЕ: рахуємо суму ----------
-    function calculate() {
-      const amount = getAmount();
-      const unit = selectedTariff.unit;
-
-      // Ціна тарифу = ціна × кількість
-      const base = selectedTariff.price * amount;
-
-      // Додаткові послуги
-      let extrasSum = 0;
-      document.querySelectorAll("#extras input").forEach(function (checkbox, i) {
-        const extra = EXTRAS[i];
-        const pricePerUnit = extra.price[unit];
-        const priceLabel = checkbox.parentElement.querySelector(".extra-price");
-
-        if (pricePerUnit === 0) {
-          // Ця послуга недоступна для такого тарифу
-          checkbox.checked = false;
-          checkbox.disabled = true;
-          priceLabel.textContent = "—";
-          return;
-        }
-        checkbox.disabled = false;
-        priceLabel.textContent = "+" + formatMoney(pricePerUnit) + " / " + shortUnit(unit);
-
-        if (checkbox.checked) {
-          extrasSum += pricePerUnit * amount;
-        }
-      });
-
-      // Знижка (тільки на тариф, не на додаткові послуги)
-      const rule = DISCOUNTS[unit];
-      let discount = 0;
-      if (rule && amount >= rule.min) {
-        discount = Math.round(base * rule.percent / 100);
+    // Найдешевше поєднання пакетів і окремих днів
+    function bestDaysCombo(n) {
+      let best = null;
+      for (let packs = 0; packs <= Math.ceil(n / PACK_DAYS); packs++) {
+        const single = Math.max(0, n - packs * PACK_DAYS);
+        const cost = packs * PACK_PRICE + single * DAY_PRICE;
+        if (!best || cost < best.cost) best = { packs, single, cost };
       }
+      return best;
+    }
 
-      const total = base + extrasSum - discount;
+    // Усі варіанти для робочого місця при поточній кількості днів
+    function deskVariants() {
+      const combo = bestDaysCombo(days);
+      const list = [
+        {
+          id: "days", name: "Гостьові дні",
+          hint: "$" + DAY_PRICE + " за день",
+          cost: days * DAY_PRICE,
+          detail: plural(days, "день", "дні", "днів") + " × $" + DAY_PRICE,
+        },
+      ];
+      if (combo.packs > 0) {
+        list.push({
+          id: "pack", name: "Пакет " + PACK_DAYS + " днів",
+          hint: "$" + PACK_PRICE + " за " + PACK_DAYS + " днів",
+          cost: combo.cost,
+          detail: combo.packs + " × пакет" + (combo.single ? " + " + plural(combo.single, "день", "дні", "днів") : ""),
+        });
+      }
+      MONTHLY.forEach((m) => list.push({ id: m.id, name: m.name, hint: m.hint, cost: m.price, detail: "фіксована ціна за місяць" }));
+      return list;
+    }
 
-      // Показуємо результат на сторінці
-      document.getElementById("unit").textContent = UNIT_WORDS[unit];
-      document.getElementById("base").textContent = formatMoney(base);
-      document.getElementById("extrasSum").textContent = formatMoney(extrasSum);
-      document.getElementById("total").textContent = formatMoney(total);
+    // =====================================================
+    // 4. МАЛЮЄМО СТОРІНКУ
+    // =====================================================
+    function render() {
+      if (mode === "desk") renderDesk(); else renderRoom();
+      // Посилання «Надіслати в Telegram»: відкриває Telegram з готовим текстом
+      $("telegramBtn").href = "https://t.me/share/url?url=" +
+        encodeURIComponent(location.href) + "&text=" + encodeURIComponent(summaryText);
+    }
 
-      const discountRow = document.getElementById("discountRow");
-      if (discount > 0) {
-        discountRow.hidden = false;
-        document.getElementById("discountLabel").textContent = "Знижка " + rule.percent + "%";
-        document.getElementById("discount").textContent = "−" + formatMoney(discount);
+    function renderDesk() {
+      const variants = deskVariants();
+      // Найвигідніший — серед гостьових днів, пакета і звичайного місяця
+      const comparable = variants.filter((v) => ["days", "pack", "month"].includes(v.id));
+      // «<=» означає: при однаковій ціні радимо варіант нижче у списку (місяць дає безлім)
+      const cheapest = comparable.reduce((a, b) => (b.cost <= a.cost ? b : a));
+
+      // Якщо вибраний варіант зник (напр. пакет при 3 днях) — повертаємось до авто
+      if (deskChoice && !variants.find((v) => v.id === deskChoice)) deskChoice = null;
+      const chosen = variants.find((v) => v.id === (deskChoice || cheapest.id));
+
+      // Картки тарифів
+      const box = $("deskOptions");
+      box.innerHTML = "";
+      variants.forEach((v) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option" + (v.id === chosen.id ? " active" : "");
+        btn.innerHTML =
+          (v.id === cheapest.id ? '<span class="best-badge">Найвигідніше</span>' : "") +
+          '<span class="name">' + v.name + "</span>" +
+          '<span class="cost">' + money(v.cost) + "<small>/ міс</small></span>" +
+          '<span class="hint">' + v.hint + "</span>";
+        btn.addEventListener("click", () => { deskChoice = v.id; render(); });
+        box.appendChild(btn);
+      });
+
+      // Підсумок
+      const total = chosen.cost * months;
+      $("sumChoice").textContent = chosen.name + ", " + plural(days, "день", "дні", "днів") + " на місяць";
+      setTotal(total);
+      $("per").textContent = months > 1 ? money(chosen.cost) + " × " + plural(months, "місяць", "місяці", "місяців") : "за 1 місяць";
+      $("rows").innerHTML =
+        row("Тариф", chosen.name) +
+        row("Розрахунок", chosen.detail) +
+        row("Термін", plural(months, "місяць", "місяці", "місяців"));
+
+      // Підказка про економію
+      if (chosen.id === cheapest.id) {
+        const daysCost = days * DAY_PRICE;
+        const save = (daysCost - chosen.cost) * months;
+        showTip(save > 0 ? "Порівняно з оплатою по днях економиш " + money(save) + "." : "");
+      } else if (["days", "pack", "month"].includes(chosen.id)) {
+        showTip("Варіант «" + cheapest.name + "» дешевший на " + money((chosen.cost - cheapest.cost) * months) + ".");
       } else {
-        discountRow.hidden = true;
+        showTip("");
+      }
+
+      summaryText =
+        "Креативний Квартал: розрахунок\n" +
+        "Тариф: " + chosen.name + "\n" +
+        "Днів на місяць: " + days + "\n" +
+        "Термін: " + plural(months, "місяць", "місяці", "місяців") + "\n" +
+        "Разом: " + money(total);
+    }
+
+    function renderRoom() {
+      const room = ROOMS.find((r) => r.id === roomChoice);
+
+      // Картки кімнат
+      const box = $("roomOptions");
+      box.innerHTML = "";
+      ROOMS.forEach((r) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option" + (r.id === room.id ? " active" : "");
+        btn.innerHTML =
+          '<span class="name">' + r.name + "</span>" +
+          '<span class="cost">' + money(r.hour) + "<small>/ год · " + money(r.day) + " день</small></span>" +
+          '<span class="hint">' + r.hint + "</span>";
+        btn.addEventListener("click", () => { roomChoice = r.id; render(); });
+        box.appendChild(btn);
+      });
+
+      // Погодинно чи весь день — беремо дешевше
+      const hourly = room.hour * hours;
+      const useDay = hourly >= room.day;
+      const perDay = useDay ? room.day : hourly;
+      const total = perDay * roomDays;
+
+      $("sumChoice").textContent = room.name + (useDay ? ", весь день" : ", " + plural(hours, "година", "години", "годин"));
+      setTotal(total);
+      $("per").textContent = roomDays > 1 ? money(perDay) + " × " + plural(roomDays, "день", "дні", "днів") : "за 1 день";
+      $("rows").innerHTML =
+        row("Кімната", room.name) +
+        row("Час", useDay ? "весь день, 9:00–18:00" : plural(hours, "година", "години", "годин") + " × " + money(room.hour)) +
+        row("Днів", roomDays);
+
+      if (useDay && hourly > room.day) {
+        showTip("Тариф на весь день вигідніший: економиш " + money((hourly - room.day) * roomDays) + ".");
+      } else if (useDay) {
+        showTip("За цю ціну кімната твоя на весь день, з 9:00 до 18:00.");
+      } else {
+        const hoursLeft = Math.ceil(room.day / room.hour) - hours;
+        showTip(hoursLeft <= 2 ? "Ще " + plural(hoursLeft, "година", "години", "годин") + ", і вигідніше взяти весь день за " + money(room.day) + "." : "");
+      }
+
+      summaryText =
+        "Креативний Квартал: розрахунок\n" +
+        "Кімната: " + room.name + "\n" +
+        "Час: " + (useDay ? "весь день (9:00–18:00)" : plural(hours, "година", "години", "годин")) + "\n" +
+        "Днів: " + roomDays + "\n" +
+        "Разом: " + money(total);
+    }
+
+    // =====================================================
+    // 5. ДОПОМІЖНІ ФУНКЦІЇ
+    // =====================================================
+    function money(n) { return "$" + n.toLocaleString("uk-UA"); }
+    function row(a, b) { return '<div class="row"><span>' + a + "</span><b>" + b + "</b></div>"; }
+
+    // Правильні закінчення: 1 день, 2 дні, 5 днів
+    function plural(n, one, few, many) {
+      const m10 = n % 10, m100 = n % 100;
+      let word = many;
+      if (m10 === 1 && m100 !== 11) word = one;
+      else if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) word = few;
+      return n + " " + word;
+    }
+
+    function setTotal(value) {
+      const el = $("total");
+      const text = money(value);
+      if (el.textContent !== text) {
+        el.textContent = text;
+        el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
       }
     }
 
-    // ---------- 8. Допоміжні функції ----------
-    function getAmount() {
-      const value = parseInt(amountInput.value, 10);
-      return value > 0 ? value : 1;
+    function showTip(text) {
+      $("tip").hidden = !text;
+      $("tip").textContent = text;
     }
 
-    function formatMoney(number) {
-      return number.toLocaleString("uk-UA") + " грн";
+    // Заливка повзунка помаранчевим до точки, де стоїть бігунок
+    function paintSlider(input) {
+      const p = (input.value - input.min) / (input.max - input.min) * 100;
+      input.style.setProperty("--fill", p + "%");
     }
 
-    function shortUnit(unit) {
-      return { day: "день", month: "міс", hour: "год" }[unit];
-    }
+    // =====================================================
+    // 6. РЕАКЦІЯ НА КЛІКИ
+    // =====================================================
+    document.querySelectorAll(".mode").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll(".mode").forEach((b) => b.classList.toggle("active", b === btn));
+        $("deskMode").hidden = mode !== "desk";
+        $("roomMode").hidden = mode !== "room";
+        render();
+      });
+    });
 
-    // Порахувати одразу при відкритті сторінки
-    calculate();
+    $("days").addEventListener("input", (e) => {
+      days = +e.target.value;
+      $("daysValue").innerHTML = days + "<small>" + plural(days, "день", "дні", "днів").split(" ")[1] + "</small>";
+      paintSlider(e.target);
+      render();
+    });
+
+    $("hours").addEventListener("input", (e) => {
+      hours = +e.target.value;
+      $("hoursValue").innerHTML = hours + "<small>" + plural(hours, "година", "години", "годин").split(" ")[1] + "</small>";
+      paintSlider(e.target);
+      render();
+    });
+
+    function counter(minusId, plusId, outId, get, set, words, max) {
+      const update = () => { $(outId).textContent = plural(get(), ...words); render(); };
+      $(minusId).addEventListener("click", () => { set(Math.max(1, get() - 1)); update(); });
+      $(plusId).addEventListener("click", () => { set(Math.min(max, get() + 1)); update(); });
+    }
+    counter("monthsMinus", "monthsPlus", "monthsValue", () => months, (v) => (months = v), ["місяць", "місяці", "місяців"], 12);
+    counter("roomDaysMinus", "roomDaysPlus", "roomDaysValue", () => roomDays, (v) => (roomDays = v), ["день", "дні", "днів"], 31);
+
+    $("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(summaryText);
+        $("copyBtn").textContent = "Скопійовано ✓";
+      } catch (e) {
+        $("copyBtn").textContent = "Не вдалося скопіювати";
+      }
+      setTimeout(() => ($("copyBtn").textContent = "Скопіювати розрахунок"), 2000);
+    });
+
+    // Старт
+    paintSlider($("days"));
+    paintSlider($("hours"));
+    render();
   </script>
 </body>
+
 </html>
