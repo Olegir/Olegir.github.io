@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Бронювання переговорок — Креативний Квартал</title>
+  <title>Бронювання переговорок</title>
 
   <!-- ===== СТИЛІ (CSS) ===== -->
   <style>
@@ -102,7 +102,7 @@
   <div class="wrap">
     <a href="../" class="back">← До портфоліо</a>
     <h1>Бронювання переговорок</h1>
-    <p class="subtitle">Креативний Квартал · для резидентів · максимум 2 години</p>
+    <p class="subtitle">Лише за списком · максимум 2 години</p>
 
     <!-- Екран входу -->
     <section class="card" id="authCard" hidden>
@@ -118,10 +118,10 @@
       </form>
     </section>
 
-    <!-- Не резидент -->
+    <!-- Немає в списку -->
     <section class="card" id="notResident" hidden>
-      <h2>Доступ лише для резидентів</h2>
-      <p class="muted">Твого email ще немає у списку резидентів. Звернись до адміністратора коворкінгу, щоб тебе додали.</p>
+      <h2>Доступ лише за списком</h2>
+      <p class="muted">Твого email ще немає у списку. Звернись до адміністратора, щоб тебе додали.</p>
       <button class="btn ghost" id="logoutBtn2">Вийти</button>
     </section>
 
@@ -250,7 +250,7 @@
       $('authCard').hidden = $('notResident').hidden = $('app').hidden = true;
       if (!user) { $('authCard').hidden = false; return; }
 
-      // Питаємо базу: чи є цей email у списку резидентів?
+      // Питаємо базу: чи є цей email у списку?
       const { data: isResident } = await db.rpc('is_resident');
       if (!isResident) { $('notResident').hidden = false; return; }
 
@@ -355,7 +355,7 @@
         // Пояснюємо помилки бази людською мовою
         if (error.code === '23P01') msg.textContent = 'Цей час уже зайнятий. Вибери інший.';
         else if (error.code === '23514') msg.textContent = 'Максимальна тривалість — 2 години.';
-        else if (error.code === '42501') msg.textContent = 'Немає доступу: бронювати можуть лише резиденти.';
+        else if (error.code === '42501') msg.textContent = 'Немає доступу: бронювати можуть лише користувачі зі списку.';
         else msg.textContent = 'Помилка: ' + error.message;
         return;
       }

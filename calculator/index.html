@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор коворкінгу — Креативний Квартал</title>
-  <meta name="description" content="Скільки коштує місце чи переговорна в Креативному Кварталі. Калькулятор підбирає найвигідніший тариф.">
+  <title>Калькулятор тарифів</title>
+  <meta name="description" content="Скільки коштує робоче місце чи переговорна. Калькулятор підбирає найвигідніший тариф.">
   <meta name="theme-color" content="#0a0a0b">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -219,8 +219,8 @@
   <div class="wrap">
     <a href="../" class="back">← До портфоліо</a>
 
-    <p class="eyebrow">Креативний Квартал</p>
-    <h1>Скільки коштує коворкінг?</h1>
+    <p class="eyebrow">Калькулятор тарифів</p>
+    <h1>Скільки коштує робоче місце?</h1>
     <p class="subtitle">Обери, що потрібно, і калькулятор сам підкаже найвигідніший варіант.</p>
 
     <!-- Перемикач: робоче місце або кімната -->
@@ -305,7 +305,7 @@
           <a class="btn primary" id="telegramBtn" target="_blank" rel="noopener">Надіслати в Telegram →</a>
           <button class="btn ghost" id="copyBtn" type="button">Скопіювати розрахунок</button>
         </div>
-        <p class="note">Ціни орієнтовні. Точну вартість уточнюй на рецепції.</p>
+        <p class="note">Ціни орієнтовні.</p>
       </aside>
     </div>
   </div>
@@ -445,7 +445,7 @@
       }
 
       summaryText =
-        "Креативний Квартал: розрахунок\n" +
+        "Розрахунок вартості\n" +
         "Тариф: " + chosen.name + "\n" +
         "Днів на місяць: " + days + "\n" +
         "Термін: " + plural(months, "місяць", "місяці", "місяців") + "\n" +
@@ -494,7 +494,7 @@
       }
 
       summaryText =
-        "Креативний Квартал: розрахунок\n" +
+        "Розрахунок вартості\n" +
         "Кімната: " + room.name + "\n" +
         "Час: " + (useDay ? "весь день (9:00–18:00)" : plural(hours, "година", "години", "годин")) + "\n" +
         "Днів: " + roomDays + "\n" +
