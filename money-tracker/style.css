@@ -307,3 +307,8 @@ footer { text-align: center; color: var(--muted); padding: 32px 0 0; font-size: 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Смужка «Показати приклад» */
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding: 16px 20px; margin: 0 0 16px; }
+.demo-bar[hidden] { display: none; }
+.demo-bar p { margin: 0; }

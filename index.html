@@ -4,9 +4,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Олег — портфоліо</title>
-  <meta name="description" content="Портфоліо Олега: вебпроєкти, зроблені з вайбкодингом.">
+  <title>Олег Квятковський — вебзастосунки й автоматизації з AI</title>
+  <meta name="description" content="Створюю вебзастосунки й автоматизації з AI. Відкритий до віддаленої роботи.">
   <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Картка, яку показують Telegram, LinkedIn та інші, коли надсилаєш посилання -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://olegir.github.io/">
+  <meta property="og:title" content="Олег Квятковський — вебзастосунки й автоматизації з AI">
+  <meta property="og:description" content="Шість проєктів від ідеї до робочої версії. Відкритий до віддаленої роботи.">
+  <meta property="og:image" content="https://olegir.github.io/img/og-uk.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Мова: спершу ?lang=en в адресі, потім збережений вибір, потім мова браузера -->
+  <script>
+    (function () {
+      var lang = new URLSearchParams(location.search).get('lang');
+      try { lang = lang || localStorage.getItem('lang'); } catch (e) {}
+      if (lang !== 'uk' && lang !== 'en') lang = /^(uk|ru)/i.test(navigator.language || 'uk') ? 'uk' : 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
 
   <!-- Шрифти: Unbounded для заголовків, Manrope для тексту (обидва з кирилицею) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,7 +174,7 @@
     .hero h1 {
       font-family: var(--font-head);
       font-weight: 800;
-      font-size: clamp(40px, 7.5vw, 96px);
+      font-size: clamp(31px, 6vw, 76px);
       line-height: 1.02;
       letter-spacing: -0.03em;
       margin: 0 0 28px;
@@ -315,45 +337,62 @@
       color: var(--muted);
     }
 
-    /* --- Міні-ілюстрації для кожної картки (чистий CSS) --- */
-    /* Калькулятор: кнопки */
-    .v-calc { display: grid; grid-template-columns: repeat(4, 38px); gap: 8px; }
-    .v-calc i { height: 38px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); }
-    .v-calc i.hot { background: var(--accent); border-color: transparent; }
-    .v-calc .screen { grid-column: span 4; height: 46px; border-radius: 12px; background: rgba(255, 159, 28, .08); border: 1px solid rgba(255, 159, 28, .25); display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; font-family: var(--font-head); font-size: 18px; color: var(--accent); }
-
-    /* Мані трекер: стовпчики графіка */
-    .v-bars { display: flex; align-items: end; gap: 10px; height: 150px; }
-    .v-bars i {
-      width: 26px; border-radius: 8px 8px 4px 4px;
-      background: linear-gradient(to top, rgba(255, 159, 28, .15), var(--accent));
-      transform-origin: bottom;
-      animation: grow 1.2s cubic-bezier(.2, .8, .2, 1) both;
+    /* ===== ДВІ МОВИ: показуємо лише ту, що вибрана в <html lang> ===== */
+    html[lang="uk"] body [lang="en"], html[lang="en"] body [lang="uk"] { display: none !important; }
+    .lang {
+      font: inherit; font-size: 14px; font-weight: 700; color: var(--text);
+      background: none; border: 1px solid var(--line); border-radius: 999px;
+      min-width: 44px; height: 40px; cursor: pointer;
     }
-    .v-bars i:nth-child(2n) { background: linear-gradient(to top, rgba(255, 94, 58, .15), var(--accent-2)); }
-    @keyframes grow { from { transform: scaleY(0); } }
+    .lang:hover { background: rgba(255, 255, 255, 0.08); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-    /* Київ сьогодні: сонце */
-    .v-sun { position: relative; width: 120px; height: 120px; }
-    .v-sun::before {
-      content: ""; position: absolute; inset: 22px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffd27a, var(--accent));
-      box-shadow: 0 0 60px rgba(255, 159, 28, .6);
+    /* --- Скриншоти на картках --- */
+    .card .shot {
+      display: block; width: 100%; height: 280px;
+      object-fit: cover; object-position: top left;
+      border-radius: 14px; border: 1px solid var(--line);
+      margin-bottom: 24px;
     }
-    .v-sun::after {
-      content: ""; position: absolute; inset: 0; border-radius: 50%;
-      border: 2px dashed rgba(255, 159, 28, .4);
-      animation: spin 20s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .v-fx { display: flex; gap: 8px; margin-top: 18px; justify-content: center; }
-    .v-fx span { font-family: var(--font-head); font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+    .card .info { margin-top: auto; }
 
-    /* Бронювання: календар зі слотами */
-    .v-cal { display: grid; grid-template-columns: repeat(7, 30px); gap: 6px; }
-    .v-cal i { height: 30px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
-    .v-cal i.on { background: var(--accent); border-color: transparent; }
-    .v-cal i.on2 { background: rgba(255, 94, 58, .7); border-color: transparent; }
+    /* Бот: приклад розмови */
+    .v-chat { width: 100%; display: grid; gap: 10px; font-size: 14px; }
+    .v-chat div { padding: 10px 14px; border-radius: 16px; width: fit-content; max-width: 88%; }
+    .v-chat .me { justify-self: end; background: var(--accent); color: #140a02; border-bottom-right-radius: 4px; }
+    .v-chat .bot { background: rgba(255, 255, 255, .07); border-bottom-left-radius: 4px; }
+
+    /* Робот: маленький робочий стіл, яким він гуляє */
+    .v-desk {
+      position: relative; width: 100%; height: 280px; margin-bottom: 24px;
+      border-radius: 14px; border: 1px solid var(--line); overflow: hidden;
+      background: radial-gradient(ellipse at 70% 0, #3a2415, #131315 70%);
+    }
+    .v-desk .win {
+      position: absolute; left: 12%; top: 34px; width: 46%; height: 96px;
+      border-radius: 10px; background: #1d1d20; border: 1px solid rgba(255, 255, 255, .12);
+    }
+    .v-desk .win::before {
+      content: ""; position: absolute; left: 12px; top: 11px; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent-2); box-shadow: 14px 0 var(--accent), 28px 0 #3ddc84;
+    }
+    .v-desk .walker { position: absolute; bottom: 14px; left: 8%; animation: walk 14s ease-in-out infinite; }
+    @keyframes walk { 0%, 8% { left: 8%; } 45%, 58% { left: calc(92% - 96px); } 95%, 100% { left: 8%; } }
+
+    /* ===== ЯК ЦЕ РОБИЛОСЯ ===== */
+    .stories { display: grid; gap: 16px; }
+    .story {
+      display: grid; grid-template-columns: 1fr 2fr; gap: 24px 48px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 36px;
+    }
+    .story h3 { font-family: var(--font-head); font-size: 24px; line-height: 1.2; margin: 0 0 16px; }
+    .story dl { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; margin: 0; }
+    .story dt { font-weight: 700; margin-bottom: 6px; }
+    .story dd { margin: 0; color: var(--muted); }
+    .story .fix dt { color: var(--accent); }
+    .story code { font-size: .92em; color: var(--text); background: rgba(255, 255, 255, .08); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+    .story a { color: var(--accent); font-weight: 700; }
 
     /* Робот-компаньйон */
     .v-robot { position: relative; animation: bob 3s ease-in-out infinite; }
@@ -432,27 +471,34 @@
     }
 
     /* ===== ПОЯВА ПРИ ПРОКРУТЦІ ===== */
-    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
-    .reveal.visible { opacity: 1; transform: none; }
+    .js .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+    .js .reveal.visible { opacity: 1; transform: none; }
 
     /* ===== ПЛАНШЕТ І ТЕЛЕФОН ===== */
     @media (max-width: 900px) {
       .card.wide, .card.narrow, .card.half { grid-column: span 6; }
       .card.full { display: flex; }
       .card.full .visual { margin-bottom: 24px; }
-      .about { grid-template-columns: 1fr; gap: 40px; }
+      .about, .story { grid-template-columns: 1fr; gap: 40px; }
+      .story { gap: 20px; }
     }
     @media (max-width: 600px) {
-      .menu { display: none; }
+      nav { gap: 2px; padding-left: 14px; }
+      .logo { margin-right: 4px; font-size: 14px; }
+      .logo .surname, .nav-cta { display: none; }
+      .menu { display: flex; }
+      .menu a { padding: 10px 8px; white-space: nowrap; }
       section { padding: 80px 0; }
       .hero { padding-top: 120px; }
       .cta { padding: 64px 20px; }
+      .story { padding: 24px; }
+      .story dl { grid-template-columns: 1fr; gap: 20px; }
     }
 
     /* Повага до тих, кому анімація заважає (налаштування системи) */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal { opacity: 1; transform: none; }
+      .js .reveal { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -462,28 +508,29 @@
   <!-- Верхнє меню -->
   <header>
     <nav>
-      <a href="#" class="logo"><i></i>Олег</a>
+      <a href="#top" class="logo"><i></i><span><span lang="uk">Олег</span><span lang="en">Oleh</span><span class="surname"> <span lang="uk">Квятковський</span><span lang="en">Kviatkovskyi</span></span></span></a>
       <div class="menu">
-        <a href="#projects">Проєкти</a>
-        <a href="#about">Про мене</a>
+        <a href="#projects"><span lang="uk">Проєкти</span><span lang="en">Projects</span></a>
+        <a href="#about"><span lang="uk">Про мене</span><span lang="en">About</span></a>
       </div>
-      <a href="#contacts" class="nav-cta">Написати</a>
+      <button class="lang" id="langBtn" type="button"><span lang="uk">EN</span><span lang="en">UA</span></button>
+      <a href="#contacts" class="nav-cta"><span lang="uk">Написати</span><span lang="en">Contact</span></a>
     </nav>
   </header>
 
-  <main>
+  <main id="top">
 
     <!-- Перший екран -->
     <div class="hero">
       <div class="orb one"></div>
       <div class="orb two"></div>
       <div class="container">
-        <div class="badge reveal"><span class="pulse"></span>Вчуся вайбкодингу · Київ</div>
-        <h1 class="reveal">Створюю вебпроєкти<br>разом з <span class="gradient">AI</span></h1>
-        <p class="reveal">Роблю для себе невеликі корисні інструменти: від калькулятора до застосунку з базою даних.</p>
+        <div class="badge reveal"><span class="pulse"></span><span lang="uk">Відкритий до віддаленої роботи</span><span lang="en">Open to remote work</span></div>
+        <h1 class="reveal"><span lang="uk">Створюю вебзастосунки й автоматизації з <span class="gradient">AI</span></span><span lang="en">I build web apps and automations with <span class="gradient">AI</span></span></h1>
+        <p class="reveal"><span lang="uk">Мене звати Олег Квятковський, я з Києва. Беру задачу з реального життя і доводжу її до робочого інструмента.</span><span lang="en">I’m Oleh Kviatkovskyi, based in Kyiv. I take a real-life problem and turn it into a working tool.</span></p>
         <div class="buttons reveal">
-          <a href="#projects" class="btn primary">Дивитися проєкти <span class="arrow">→</span></a>
-          <a href="#contacts" class="btn ghost">Зв'язатися</a>
+          <a href="#projects" class="btn primary"><span><span lang="uk">Дивитися проєкти</span><span lang="en">See projects</span></span> <span class="arrow">→</span></a>
+          <a href="#contacts" class="btn ghost"><span lang="uk">Зв'язатися</span><span lang="en">Get in touch</span></a>
         </div>
       </div>
     </div>
@@ -491,8 +538,8 @@
     <!-- Бігучий рядок: інструменти. Список повторено двічі, щоб рух був безперервним -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Supabase</span><span>PWA</span><span>GitHub Pages</span><span>Claude</span><span>VS Code</span>
-        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Supabase</span><span>PWA</span><span>GitHub Pages</span><span>Claude</span><span>VS Code</span>
+        <span>JavaScript</span><span>HTML</span><span>CSS</span><span>Supabase</span><span>n8n</span><span>PWA</span><span>Swift</span><span>GitHub Pages</span><span>Claude</span><span>VS Code</span>
+        <span>JavaScript</span><span>HTML</span><span>CSS</span><span>Supabase</span><span>n8n</span><span>PWA</span><span>Swift</span><span>GitHub Pages</span><span>Claude</span><span>VS Code</span>
       </div>
     </div>
 
@@ -500,121 +547,149 @@
     <section id="projects">
       <div class="container">
         <div class="section-head reveal">
-          <div>
-            <p class="eyebrow">Роботи</p>
-            <h2>Проєкти</h2>
-          </div>
-          <p>Кожен зроблено від ідеї до робочої версії разом з Claude.</p>
+          <h2><span lang="uk">Проєкти</span><span lang="en">Projects</span></h2>
+          <p><span lang="uk">Шість робіт, зроблених разом із Claude від ідеї до робочої версії.</span><span lang="en">Six projects built with Claude, from idea to working version.</span></p>
         </div>
 
         <div class="bento">
-
-          <!-- 1. Калькулятор -->
-          <a class="card narrow reveal" href="calculator/">
+          <a class="card wide reveal" href="booking/index.html#demo">
             <div class="card-top"><span class="num">01</span><span class="open">↗</span></div>
-            <div class="visual">
-              <div class="v-calc">
-                <div class="screen">₴</div>
-                <i></i><i></i><i></i><i class="hot"></i>
-                <i></i><i></i><i></i><i class="hot"></i>
-              </div>
+            <img class="shot" lang="uk" src="img/booking-uk.jpg" alt="Розклад бронювань на чотири кімнати" loading="lazy"><img class="shot" lang="en" src="img/booking-en.jpg" alt="Booking schedule for four rooms" loading="lazy">
+            <div class="info">
+              <h3><span lang="uk">Бронювання переговорок</span><span lang="en">Meeting room booking</span></h3>
+              <p><span lang="uk">Розклад чотирьох кімнат, вхід за списком, ліміт дві години. Відкрийте демо: реєстрація не потрібна.</span><span lang="en">A schedule for four rooms, members-only sign-in and a two-hour limit. Open the demo, no sign-up needed.</span></p>
+              <div class="tags"><span class="tag">Supabase</span><span class="tag"><span lang="uk">Авторизація</span><span lang="en">Authentication</span></span><span class="tag"><span lang="uk">Є демо</span><span lang="en">Live demo</span></span></div>
             </div>
-            <h3>Калькулятор тарифів</h3>
-            <p>Рахує вартість робочого місця й переговорних і підказує найвигідніший тариф.</p>
-            <div class="tags"><span class="tag">JavaScript</span><span class="tag">Порівняння тарифів</span></div>
           </a>
-
-          <!-- 2. Мані трекер -->
-          <a class="card wide reveal" href="money-tracker/">
+          <a class="card narrow reveal" href="calculator/index.html">
             <div class="card-top"><span class="num">02</span><span class="open">↗</span></div>
-            <div class="visual">
-              <div class="v-bars">
-                <i style="height:40%"></i><i style="height:65%;animation-delay:.1s"></i><i style="height:50%;animation-delay:.2s"></i><i style="height:85%;animation-delay:.3s"></i><i style="height:60%;animation-delay:.4s"></i><i style="height:95%;animation-delay:.5s"></i><i style="height:70%;animation-delay:.6s"></i>
-              </div>
+            <img class="shot" src="img/calculator.jpg" alt="Калькулятор тарифів / Pricing calculator" loading="lazy">
+            <div class="info">
+              <h3><span lang="uk">Калькулятор тарифів</span><span lang="en">Pricing calculator</span></h3>
+              <p><span lang="uk">Порівнює всі варіанти оплати робочого місця і показує найвигідніший.</span><span lang="en">Compares every way to pay for a desk and points out the cheapest.</span></p>
+              <div class="tags"><span class="tag">JavaScript</span><span class="tag"><span lang="uk">Порівняння тарифів</span><span lang="en">Interface in Ukrainian</span></span></div>
             </div>
-            <h3>Мані трекер</h3>
-            <p>Особистий бюджет: витрати, категорії, сканування чеків з фото. Встановлюється на Mac як застосунок.</p>
-            <div class="tags"><span class="tag">PWA</span><span class="tag">Скан чеків</span><span class="tag">Графіки</span></div>
           </a>
-
-          <!-- 3. Київ сьогодні -->
-          <a class="card half reveal" href="kyiv-today/">
+          <a class="card half reveal" href="money-tracker/index.html">
             <div class="card-top"><span class="num">03</span><span class="open">↗</span></div>
-            <div class="visual">
-              <div>
-                <div class="v-sun" style="margin:0 auto"></div>
-                <div class="v-fx"><span>USD</span><span>EUR</span><span>₴</span></div>
-              </div>
+            <img class="shot" src="img/money-tracker.jpg" alt="Мані трекер із прикладом даних / Money tracker with sample data" loading="lazy">
+            <div class="info">
+              <h3><span lang="uk">Мані трекер</span><span lang="en">Money tracker</span></h3>
+              <p><span lang="uk">Особистий бюджет із графіками та скануванням чеків. Встановлюється на Mac як застосунок.</span><span lang="en">A personal budget with charts and receipt scanning. Installs on a Mac like an app.</span></p>
+              <div class="tags"><span class="tag">PWA</span><span class="tag"><span lang="uk">Скан чеків</span><span lang="en">Receipt scanning</span></span><span class="tag"><span lang="uk">Графіки</span><span lang="en">Interface in Ukrainian</span></span></div>
             </div>
-            <h3>Київ сьогодні</h3>
-            <p>Погода з прогнозом на 3 дні, курс НБУ і конвертер валют. Дані оновлюються автоматично через API.</p>
-            <div class="tags"><span class="tag">API</span><span class="tag">Дашборд</span></div>
           </a>
-
-          <!-- 4. Бронювання -->
-          <a class="card half reveal" href="booking/">
+          <a class="card half reveal" href="kyiv-today/index.html">
             <div class="card-top"><span class="num">04</span><span class="open">↗</span></div>
-            <div class="visual">
-              <div class="v-cal">
-                <i></i><i class="on"></i><i></i><i></i><i class="on2"></i><i></i><i></i>
-                <i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i>
-                <i class="on2"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i>
-              </div>
+            <img class="shot" src="img/kyiv-today.jpg" alt="Дашборд «Київ сьогодні» / Kyiv Today dashboard" loading="lazy">
+            <div class="info">
+              <h3><span lang="uk">Київ сьогодні</span><span lang="en">Kyiv Today</span></h3>
+              <p><span lang="uk">Погода на три дні, курс НБУ і конвертер валют. Дані оновлюються через відкриті API.</span><span lang="en">Three-day weather, official exchange rates and a converter, fed by open APIs.</span></p>
+              <div class="tags"><span class="tag">API</span><span class="tag"><span lang="uk">Дашборд</span><span lang="en">Interface in Ukrainian</span></span></div>
             </div>
-            <h3>Бронювання переговорок</h3>
-            <p>Розклад 4 кімнат, вхід за email, доступ лише за списком. База даних Supabase з правилами доступу.</p>
-            <div class="tags"><span class="tag">Supabase</span><span class="tag">Авторизація</span></div>
           </a>
-
-          <!-- 5. Робот-компаньйон (посилання на GitHub) -->
-          <a class="card full reveal" href="https://github.com/Olegir/robot-companion" target="_blank" rel="noopener">
+          <a class="card wide reveal" href="https://github.com/Olegir/robot-companion" target="_blank" rel="noopener">
             <div class="card-top"><span class="num">05</span><span class="open">↗</span></div>
-            <div class="visual">
-              <div class="v-robot">
+            <div class="v-desk" aria-hidden="true">
+              <div class="win"></div>
+              <div class="walker"><div class="v-robot">
                 <div class="head"><span class="eye"></span><span class="eye"></span></div>
                 <div class="body"></div>
-              </div>
+              </div></div>
             </div>
             <div class="info">
-              <h3>Робот-компаньйон</h3>
-              <p>Робот, який гуляє робочим столом Mac. Клікаєш на нього, і відкривається Claude.</p>
-              <div class="tags"><span class="tag">macOS</span><span class="tag">GitHub</span></div>
+              <h3><span lang="uk">Робот-компаньйон</span><span lang="en">Robot Companion</span></h3>
+              <p><span lang="uk">Маленький робот живе на робочому столі Mac: гуляє, стрибає на вікна, ставить таймер і відкриває Claude. Код відкритий.</span><span lang="en">A tiny robot that lives on the Mac desktop: it walks, jumps onto windows, sets timers and opens Claude. Open source.</span></p>
+              <div class="tags"><span class="tag">macOS</span><span class="tag">Swift</span><span class="tag"><span lang="uk">Відкритий код</span><span lang="en">Open source</span></span></div>
             </div>
           </a>
+          <div class="card narrow reveal">
+            <div class="card-top"><span class="num">06</span></div>
+            <div class="visual"><div class="v-chat">
+              <div class="me"><span lang="uk">Хочу вивчити Python</span><span lang="en">I want to learn Python</span></div>
+              <div class="bot"><span lang="uk">Який у вас рівень?</span><span lang="en">What is your level?</span></div>
+              <div class="me"><span lang="uk">Початковий</span><span lang="en">Beginner</span></div>
+              <div class="bot"><span lang="uk">Підбираю безкоштовні курси…</span><span lang="en">Finding free courses…</span></div>
+            </div></div>
+            <div class="info">
+              <h3><span lang="uk">Бот безкоштовних курсів</span><span lang="en">Free courses bot</span></h3>
+              <p><span lang="uk">Чат-бот у Telegram, який підбирає безкоштовні онлайн-курси під запит.</span><span lang="en">A Telegram chatbot that finds free online courses to match a request.</span></p>
+              <div class="tags"><span class="tag">n8n</span><span class="tag">Telegram</span><span class="tag"><span lang="uk">AI-автоматизація</span><span lang="en">AI automation</span></span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Як це робилося: історії проєктів -->
+    <section id="stories" style="padding-top:0">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2><span lang="uk">Як це робилося</span><span lang="en">How it was made</span></h2>
+          <p><span lang="uk">Ми працювали вдвох із Claude: я ставив задачу, перевіряв і публікував, а код писали разом.</span><span lang="en">Claude and I worked as a pair: I set the task, tested and published, and we wrote the code together.</span></p>
+        </div>
+        <div class="stories">
+          <article class="story reveal">
+            <div><h3><span lang="uk">Бронювання: одна кімната, двоє охочих</span><span lang="en">Booking: one room, two people</span></h3><a href="booking/index.html#demo"><span lang="uk">Відкрити демо</span><span lang="en">Open the demo</span> →</a></div>
+            <dl>
+              <div><dt><span lang="uk">Проблема</span><span lang="en">Problem</span></dt><dd><span lang="uk">Кімнати спільні. Двоє не мають отримати ту саму кімнату на той самий час, а сторонні не мають бронювати взагалі.</span><span lang="en">The rooms are shared. Two people must never get the same room at the same time, and outsiders must not book at all.</span></dd></div>
+              <div><dt><span lang="uk">Що зробили</span><span lang="en">What we built</span></dt><dd><span lang="uk">Розклад із входом за email, списком дозволених адрес і лімітом дві години.</span><span lang="en">A schedule with email sign-in, a list of allowed addresses and a two-hour limit.</span></dd></div>
+              <div><dt><span lang="uk">Що було складно</span><span lang="en">The hard part</span></dt><dd><span lang="uk">Якщо перевіряти зайнятість лише на сторінці, двоє можуть натиснути «Забронювати» одночасно, і обидва пройдуть.</span><span lang="en">If only the page checks availability, two people can press “Book” at the same moment and both get through.</span></dd></div>
+              <div class="fix"><dt><span lang="uk">Як вирішили</span><span lang="en">How we solved it</span></dt><dd><span lang="uk">Правило живе в самій базі даних. Вона відхиляє друге бронювання, а сторінка пояснює це людською мовою: «Цей час уже зайнятий».</span><span lang="en">The rule lives in the database itself. It rejects the second booking, and the page explains it in plain words: “This time is already taken”.</span></dd></div>
+            </dl>
+          </article>
+          <article class="story reveal">
+            <div><h3><span lang="uk">Калькулятор: зайвий знак долара</span><span lang="en">Calculator: one dollar sign too many</span></h3><a href="calculator/index.html"><span lang="uk">Відкрити калькулятор</span><span lang="en">Open the calculator</span> →</a></div>
+            <dl>
+              <div><dt><span lang="uk">Проблема</span><span lang="en">Problem</span></dt><dd><span lang="uk">Оплата по днях, пакет на десять днів чи місяць: одразу не видно, що дешевше.</span><span lang="en">Daily rate, ten-day pack or a full month: it is hard to see at a glance which costs less.</span></dd></div>
+              <div><dt><span lang="uk">Що зробили</span><span lang="en">What we built</span></dt><dd><span lang="uk">Калькулятор рахує всі варіанти одразу й позначає найвигідніший. Згодом додали старт не з першого числа.</span><span lang="en">The calculator prices every option at once and marks the cheapest. Later we added starting mid-month.</span></dd></div>
+              <div><dt><span lang="uk">Що зламалося</span><span lang="en">What broke</span></dt><dd><span lang="uk">Я переводив ціни в долари й написав у коді <code>price: 25$</code>. Для JavaScript це помилка, і сторінка перестала рахувати.</span><span lang="en">I was switching prices to dollars and typed <code>price: 25$</code> in the code. JavaScript treats that as an error, so the page stopped calculating.</span></dd></div>
+              <div class="fix"><dt><span lang="uk">Як виправили</span><span lang="en">How we fixed it</span></dt><dd><span lang="uk">У даних лишили чисте число <code>25</code>, а знак $ додаємо лише під час показу.</span><span lang="en">We kept a plain number, <code>25</code>, in the data and add the $ sign only on screen.</span></dd></div>
+            </dl>
+          </article>
+          <article class="story reveal">
+            <div><h3><span lang="uk">Мані трекер: загублена кома</span><span lang="en">Money tracker: a missing comma</span></h3><a href="money-tracker/index.html"><span lang="uk">Відкрити трекер</span><span lang="en">Open the tracker</span> →</a></div>
+            <dl>
+              <div><dt><span lang="uk">Проблема</span><span lang="en">Problem</span></dt><dd><span lang="uk">Хотілося бачити в одному місці дохід, витрати й суму, яку можна витратити сьогодні.</span><span lang="en">I wanted income, spending and today’s safe-to-spend amount in one place.</span></dd></div>
+              <div><dt><span lang="uk">Що зробили</span><span lang="en">What we built</span></dt><dd><span lang="uk">Застосунок, який працює без реєстрації і зберігає дані лише в браузері. Потім додали сканування чеків і графік за місяцями.</span><span lang="en">An app with no sign-up that keeps data only in the browser. Then we added receipt scanning and a monthly chart.</span></dd></div>
+              <div><dt><span lang="uk">Що зламалося</span><span lang="en">What broke</span></dt><dd><span lang="uk">Разом із графіком у списку файлів для офлайн-режиму загубилася кома. Через неї оновлення не могло встановитися.</span><span lang="en">While adding the chart, a comma went missing in the list of files for offline mode. Because of it, the update could not install.</span></dd></div>
+              <div class="fix"><dt><span lang="uk">Як виправили</span><span lang="en">How we fixed it</span></dt><dd><span lang="uk">Знайшли помилку у файлі <code>sw.js</code> і повернули кому. А щоб оновлення доходили до користувачів, змінюємо номер версії кешу.</span><span lang="en">We traced it to <code>sw.js</code> and put the comma back. To make sure updates reach users, we change the cache version number.</span></dd></div>
+            </dl>
+          </article>
 
         </div>
       </div>
     </section>
 
     <!-- Про мене -->
-    <section id="about">
+    <section id="about" style="padding-top:0">
       <div class="container about">
         <div class="about-text reveal">
-          <p class="eyebrow">Про мене</p>
-          <h2>Хобі, яке стає навичкою</h2>
-          <p>Поки що це для мене хобі: вчуся створювати вебпроєкти разом з AI і <b>беру задачі з реального життя</b>: тарифи, бронювання, бюджет.</p>
+          <h2><span lang="uk">Вчуся, будуючи</span><span lang="en">I learn by building</span></h2>
+          <p><span lang="uk">Я прийшов у код з управління, а не з університету: <b>організовую процеси й пишу аналітичні звіти англійською</b>.</span><span lang="en">I came to code from management, not from a computer science degree: <b>I run processes and write analytical reports in English</b>.</span></p>
+          <p><span lang="uk">Перший сайт опублікував у листопаді 2026 року. Відтоді кожен проєкт додає щось нове: API, базу даних, застосунок для Mac, автоматизацію.</span><span lang="en">I published my first site in November 2026. Every project since has added something new: APIs, a database, a Mac app, automation.</span></p>
+          <p><span lang="uk">Шукаю <b>віддалену роботу</b>, де зможу рости в AI.</span><span lang="en">I’m looking for <b>remote work</b> where I can grow in AI.</span></p>
         </div>
 
         <ol class="timeline reveal">
-          <li><small>Крок 1</small><strong>Сайт-портфоліо</strong></li>
-          <li><small>Крок 2</small><strong>Калькулятор тарифів</strong></li>
-          <li><small>Крок 3</small><strong>Мані трекер</strong></li>
-          <li><small>Крок 4</small><strong>Київ сьогодні: робота з API</strong></li>
-          <li><small>Крок 5</small><strong>Бронювання з базою даних</strong></li>
-          <li class="next"><small>Далі</small><strong>Нові проєкти</strong></li>
+          <li><strong><span lang="uk">Сайт-портфоліо</span><span lang="en">Portfolio site</span></strong></li>
+          <li><strong><span lang="uk">Калькулятор: логіка на JavaScript</span><span lang="en">Calculator: JavaScript logic</span></strong></li>
+          <li><strong><span lang="uk">Мані трекер: застосунок офлайн</span><span lang="en">Money tracker: an offline app</span></strong></li>
+          <li><strong><span lang="uk">Київ сьогодні: робота з API</span><span lang="en">Kyiv Today: working with APIs</span></strong></li>
+          <li><strong><span lang="uk">Бронювання: база даних і вхід</span><span lang="en">Booking: database and sign-in</span></strong></li>
+          <li><strong><span lang="uk">Робот і бот: Swift та n8n</span><span lang="en">Robot and bot: Swift and n8n</span></strong></li>
         </ol>
       </div>
     </section>
 
     <!-- Контакти -->
-    <section id="contacts">
+    <section id="contacts" style="padding-top:0">
       <div class="container">
         <div class="cta reveal">
-          <p class="eyebrow">Контакти</p>
-          <h2>Є ідея? <span class="gradient">Напишіть</span></h2>
-          <p>Відповідаю в Telegram або поштою.</p>
+          <h2><span lang="uk">Є задача? <span class="gradient">Напишіть</span></span><span lang="en">Have a task? <span class="gradient">Write to me</span></span></h2>
+          <p><span lang="uk">Відповідаю в Telegram або поштою.</span><span lang="en">I reply on Telegram or by email.</span></p>
           <div class="contacts">
-            <!-- Перевір нік у Telegram: посилання веде на t.me/kviatkollvskiy -->
             <a class="btn primary" href="https://t.me/kviatkollvskiy" target="_blank" rel="noopener">Telegram <span class="arrow">→</span></a>
             <a class="btn ghost" href="mailto:okviatkovskiy@gmail.com">okviatkovskiy@gmail.com</a>
             <a class="btn ghost" href="https://github.com/Olegir" target="_blank" rel="noopener">GitHub</a>
@@ -626,8 +701,8 @@
   </main>
 
   <footer class="container">
-    <span>© 2026 Олег</span>
-    <span>Зроблено з Claude</span>
+    <span>© 2026 <span lang="uk">Олег Квятковський</span><span lang="en">Oleh Kviatkovskyi</span></span>
+    <span><span lang="uk">Зроблено з Claude</span><span lang="en">Made with Claude</span></span>
   </footer>
 
   <!-- ===== JAVASCRIPT: анімації ===== -->
@@ -653,6 +728,24 @@
         card.style.setProperty('--x', (e.clientX - r.left) + 'px');
         card.style.setProperty('--y', (e.clientY - r.top) + 'px');
       });
+    });
+
+    // 3. Перемикач мови: змінює <html lang>, решту робить CSS
+    const TITLES = {
+      uk: 'Олег Квятковський — вебзастосунки й автоматизації з AI',
+      en: 'Oleh Kviatkovskyi — web apps and automations with AI',
+    };
+    const root = document.documentElement;
+    const langBtn = document.getElementById('langBtn');
+    const setLabels = () => {
+      document.title = TITLES[root.lang];
+      langBtn.setAttribute('aria-label', root.lang === 'uk' ? 'Switch to English' : 'Перемкнути на українську');
+    };
+    setLabels();
+    langBtn.addEventListener('click', () => {
+      root.lang = root.lang === 'uk' ? 'en' : 'uk';
+      setLabels();
+      try { localStorage.setItem('lang', root.lang); } catch (e) {}
     });
   </script>
 </body>

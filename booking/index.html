@@ -4,322 +4,489 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Бронювання переговорок</title>
+  <meta name="description" content="Розклад чотирьох кімнат із входом за списком. Є демо без реєстрації.">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Бронювання переговорок">
+  <meta property="og:description" content="Розклад чотирьох кімнат із входом за списком. Є демо без реєстрації.">
+  <meta property="og:image" content="https://olegir.github.io/img/booking-uk.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
 
   <!-- ===== СТИЛІ (CSS) ===== -->
   <style>
+    /* Кольори ті самі, що в портфоліо */
     :root {
-      --bg: #1e2a48;
-      --card: #26355a;
-      --text: #f5f5f5;
-      --muted: #a9b4cc;
-      --accent: #ef8061;
-      --line: rgba(255, 255, 255, 0.1);
-      --mine: #7ee2a8;
-      --busy: #4a5a85;
-      --bad: #ff8a8a;
+      color-scheme: dark;
+      --bg: #0a0a0b;
+      --surface: #131315;
+      --text: #f4f2ee;
+      --muted: #9a958d;
+      --accent: #ff9f1c;
+      --accent-2: #ff5e3a;
+      --line: rgba(255, 255, 255, 0.08);
+      --mine: #3ddc84;
+      --bad: #ff8a70;
+      --font-head: "Unbounded", system-ui, sans-serif;
+      --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
-      padding: 32px 16px 64px;
+      margin: 0; min-height: 100vh;
+      font-family: var(--font-body); color: var(--text); line-height: 1.5;
+      background: radial-gradient(700px circle at 85% 0, rgba(255, 159, 28, .2), transparent 70%) no-repeat var(--bg);
+      padding: 32px 24px 64px;
     }
-    .wrap { max-width: 900px; margin: 0 auto; }
-    .back { color: var(--muted); text-decoration: none; font-size: 15px; }
-    h1 { font-size: 32px; line-height: 1.2; margin: 20px 0 6px; }
-    .subtitle { color: var(--muted); margin: 0 0 24px; }
-    .card { background: var(--card); border-radius: 20px; padding: 24px; margin-bottom: 20px; }
-    h2 { font-size: 18px; margin: 0 0 14px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .pagebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 36px; }
+    .back {
+      display: inline-flex; align-items: center; min-height: 42px; padding: 0 17px;
+      border: 1px solid var(--line); border-radius: 999px;
+      color: var(--muted); text-decoration: none; font-size: 15px;
+    }
+    .back:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+    h1 { font-family: var(--font-head); font-weight: 800; font-size: clamp(28px, 5vw, 52px); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 12px; }
+    .subtitle { color: var(--muted); font-size: 18px; margin: 0 0 32px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; margin-bottom: 16px; }
+    .narrow { max-width: 520px; }
+    h2 { font-family: var(--font-head); font-weight: 700; font-size: 20px; margin: 0 0 18px; }
 
     input, select, button { font: inherit; }
     input, select {
-      width: 100%; height: 46px; border-radius: 12px; border: 2px solid var(--line);
-      background: transparent; color: var(--text); padding: 0 12px; margin-bottom: 12px;
+      width: 100%; height: 48px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .04); color: var(--text); padding: 0 14px; margin-bottom: 14px;
     }
-    select option { color: #000; }
+    select option { color: #000; background: #fff; }
     .btn {
-      height: 46px; padding: 0 18px; border-radius: 12px; border: 0; cursor: pointer;
-      background: var(--accent); color: #1e2a48; font-weight: 600;
+      min-height: 46px; padding: 0 22px; border-radius: 999px; border: 0; cursor: pointer;
+      background: linear-gradient(100deg, var(--accent), var(--accent-2)); color: #140a02; font-weight: 700;
     }
-    .btn.ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
-    .btn.small { height: 34px; padding: 0 12px; font-size: 14px; }
+    .btn.ghost { background: rgba(255, 255, 255, .03); color: var(--text); border: 1px solid rgba(255, 255, 255, .16); }
+    .btn.ghost:hover { background: rgba(255, 255, 255, .09); }
+    .btn.small { min-height: 42px; padding: 0 16px; font-size: 14px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .msg { margin-top: 10px; font-size: 14px; }
+    .msg { margin: 12px 0 0; font-size: 15px; }
     .msg.error { color: var(--bad); }
     .msg.ok { color: var(--mine); }
     .muted { color: var(--muted); }
+    .hint { font-size: 14px; margin: 14px 0 0; }
+
+    /* Демо */
+    .demo-offer { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .demo-offer p { margin: 0 0 14px; }
+    .demo-note {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap;
+      border: 1px solid rgba(255, 159, 28, .35); background: rgba(255, 159, 28, .08);
+      border-radius: 18px; padding: 14px 18px; margin-bottom: 16px;
+    }
 
     /* Верхня панель після входу */
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
     .daynav { display: flex; align-items: center; gap: 8px; }
-    .daynav strong { min-width: 190px; text-align: center; }
+    .daynav strong { min-width: 170px; text-align: center; }
 
     /* Розклад: рядки — час, колонки — кімнати */
-    .schedule { overflow: auto; max-height: 560px; border-radius: 14px; border: 1px solid var(--line); }
-    table { border-collapse: collapse; width: 100%; min-width: 560px; }
+    .schedule { overflow: auto; max-height: 560px; border-radius: 16px; border: 1px solid var(--line); }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 560px; table-layout: fixed; }
     th, td { border-bottom: 1px solid var(--line); padding: 0; }
     thead th {
-      position: sticky; top: 0; background: var(--card); z-index: 2;
-      font-size: 13px; font-weight: 600; padding: 10px 6px; text-align: center;
+      position: sticky; top: 0; background: #1b1b1e; z-index: 2;
+      font-size: 14px; font-weight: 700; padding: 12px 6px; text-align: center;
     }
-    thead th small { display: block; color: var(--muted); font-weight: 400; }
-    td.time { width: 60px; color: var(--muted); font-size: 12px; text-align: center; white-space: nowrap; }
-    td.slot { height: 34px; border-left: 1px solid var(--line); }
+    thead th:first-child, td.time { width: 64px; }
+    thead th small { display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+    td.time { color: var(--muted); font-size: 13px; text-align: center; white-space: nowrap; }
+    td.slot { height: 38px; border-left: 1px solid var(--line); }
     .slot button {
-      width: 100%; height: 100%; min-height: 34px; border: 0; background: transparent;
-      color: var(--muted); cursor: pointer; font-size: 12px;
+      display: block; width: 100%; height: 38px; border: 0; background: transparent;
+      color: transparent; cursor: pointer; font-size: 14px;
     }
-    .slot button:hover { background: rgba(239, 128, 97, 0.18); color: var(--text); }
-    .slot.past button { cursor: default; opacity: 0.35; }
-    .slot.past button:hover { background: transparent; }
-    .slot.busy { background: var(--busy); font-size: 12px; padding: 0 6px; overflow: hidden; }
-    .slot.mine { background: rgba(126, 226, 168, 0.25); }
+    .slot button:hover, .slot button:focus-visible { background: rgba(255, 159, 28, .16); color: var(--accent); }
+    .slot button:disabled { cursor: default; background: rgba(255, 255, 255, .015); color: transparent; }
+    .slot.busy { background: rgba(255, 159, 28, .2); border-bottom-color: transparent; font-size: 13px; font-weight: 600; padding: 0 10px; box-shadow: inset 3px 0 var(--accent); }
+    .slot.mine { background: rgba(61, 220, 132, .2); box-shadow: inset 3px 0 var(--mine); }
+    .slot.last { border-bottom-color: var(--bg); }
     .slot .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
     /* Мої бронювання */
-    .booking { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .booking:last-child { border-bottom: 0; }
+    .booking { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .booking:last-child { border-bottom: 0; padding-bottom: 0; }
 
     /* Вікно бронювання */
     dialog {
-      border: 0; border-radius: 20px; padding: 24px; width: min(420px, 92vw);
-      background: var(--card); color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .14); border-radius: 24px; padding: 28px; width: min(440px, 92vw);
+      background: #17171a; color: var(--text);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+    dialog::backdrop { background: rgba(0, 0, 0, .7); }
     label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+    @media (max-width: 600px) {
+      body { padding: 20px 16px 48px; }
+      .card { padding: 18px; }
+      .daynav { width: 100%; justify-content: space-between; }
+      .daynav strong { min-width: 0; }
+    }
   </style>
-
-  <!-- Бібліотека Supabase з інтернету -->
-  <script type="importmap">
-    { "imports": { "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm" } }
-  </script>
 </head>
 
 <body>
-  <!-- ===== HTML ===== -->
+  <!-- ===== HTML =====
+       data-t="..." означає: текст береться зі словника T у JavaScript нижче -->
   <div class="wrap">
-    <a href="../" class="back">← До портфоліо</a>
-    <h1>Бронювання переговорок</h1>
-    <p class="subtitle">Лише за списком · максимум 2 години</p>
+    <div class="pagebar">
+      <a href="../index.html" class="back" data-t="back">← До портфоліо</a>
+      <button class="btn ghost small" id="langBtn" type="button">EN</button>
+    </div>
+    <h1 data-t="title">Бронювання переговорок</h1>
+    <p class="subtitle" data-t="subtitle">Чотири кімнати, максимум дві години</p>
 
     <!-- Екран входу -->
-    <section class="card" id="authCard" hidden>
-      <h2>Вхід</h2>
+    <section class="card narrow" id="authCard" hidden>
+      <h2 data-t="signIn">Вхід</h2>
       <form id="authForm">
-        <input type="email" id="email" placeholder="Email" required autocomplete="email">
-        <input type="password" id="password" placeholder="Пароль (мінімум 6 символів)" required minlength="6" autocomplete="current-password">
+        <label for="email">Email</label>
+        <input type="email" id="email" required autocomplete="email">
+        <label for="password" data-t="password">Пароль (мінімум 6 символів)</label>
+        <input type="password" id="password" required minlength="6" autocomplete="current-password">
         <div class="row">
-          <button class="btn" type="submit">Увійти</button>
-          <button class="btn ghost" type="button" id="signupBtn">Зареєструватися</button>
+          <button class="btn" type="submit" data-t="signInBtn">Увійти</button>
+          <button class="btn ghost" type="button" id="signupBtn" data-t="signUp">Зареєструватися</button>
         </div>
-        <p class="msg" id="authMsg"></p>
+        <p class="msg" id="authMsg" role="status"></p>
       </form>
+      <div class="demo-offer">
+        <p class="muted" data-t="demoOffer">Просто дивитеся? Спробуйте демо з вигаданими даними, без реєстрації.</p>
+        <button class="btn ghost" type="button" id="demoBtn" data-t="demoOpen">Відкрити демо</button>
+      </div>
     </section>
 
     <!-- Немає в списку -->
-    <section class="card" id="notResident" hidden>
-      <h2>Доступ лише за списком</h2>
-      <p class="muted">Твого email ще немає у списку. Звернись до адміністратора, щоб тебе додали.</p>
-      <button class="btn ghost" id="logoutBtn2">Вийти</button>
+    <section class="card narrow" id="notResident" hidden>
+      <h2 data-t="listOnly">Доступ лише за списком</h2>
+      <p class="muted" data-t="notListed">Вашого email ще немає у списку. Зверніться до адміністратора, щоб вас додали.</p>
+      <button class="btn ghost" id="logoutBtn2" data-t="signOut">Вийти</button>
     </section>
 
     <!-- Основний екран -->
     <div id="app" hidden>
-      <div class="topbar">
+      <div class="demo-note" id="demoNote" hidden>
+        <span data-t="demoNote">Це демо: імена й зустрічі вигадані, а бронювання зникнуть, коли ви закриєте сторінку.</span>
+        <button class="btn ghost small" type="button" id="demoExit" data-t="demoExit">До входу</button>
+      </div>
+      <div class="topbar" id="userBar">
         <span class="muted" id="whoami"></span>
         <div class="row">
-          <button class="btn ghost small" id="refreshBtn">↻ Оновити</button>
-          <button class="btn ghost small" id="logoutBtn">Вийти</button>
+          <button class="btn ghost small" id="refreshBtn" data-t="refresh">Оновити</button>
+          <button class="btn ghost small" id="logoutBtn" data-t="signOut">Вийти</button>
         </div>
       </div>
 
       <section class="card">
         <div class="topbar">
-          <h2 style="margin:0">Розклад</h2>
+          <h2 style="margin:0" data-t="schedule">Розклад</h2>
           <div class="daynav">
-            <button class="btn ghost small" id="prevDay">←</button>
+            <button class="btn ghost small" id="prevDay" data-aria="prevDay">←</button>
             <strong id="dayLabel"></strong>
-            <button class="btn ghost small" id="nextDay">→</button>
+            <button class="btn ghost small" id="nextDay" data-aria="nextDay">→</button>
           </div>
         </div>
         <div class="schedule" id="schedule"></div>
-        <p class="muted" style="font-size:13px;margin-top:10px">Натисни на вільний час, щоб забронювати. Зелене — твої бронювання.</p>
+        <p class="muted hint" data-t="hint">Натисніть на вільний час, щоб забронювати. Зелені бронювання ваші.</p>
       </section>
 
       <section class="card">
-        <h2>Мої бронювання</h2>
+        <h2 data-t="mine">Мої бронювання</h2>
         <div id="myBookings"></div>
       </section>
     </div>
   </div>
 
   <!-- Вікно створення бронювання -->
-  <dialog id="bookDialog">
-    <h2>Нове бронювання</h2>
+  <dialog id="bookDialog" aria-labelledby="dlgTitle">
+    <h2 id="dlgTitle" data-t="newBooking">Нове бронювання</h2>
     <form id="bookForm">
-      <label>Кімната</label>
+      <label for="bRoom" data-t="room">Кімната</label>
       <select id="bRoom"></select>
-      <label>Початок</label>
+      <label for="bStart" data-t="start">Початок</label>
       <input type="datetime-local" id="bStart" step="1800" required>
-      <label>Тривалість</label>
+      <label for="bDuration" data-t="duration">Тривалість</label>
       <select id="bDuration">
-        <option value="30">30 хвилин</option>
-        <option value="60" selected>1 година</option>
-        <option value="90">1,5 години</option>
-        <option value="120">2 години</option>
+        <option value="30" data-t="d30">30 хвилин</option>
+        <option value="60" data-t="d60" selected>1 година</option>
+        <option value="90" data-t="d90">1,5 години</option>
+        <option value="120" data-t="d120">2 години</option>
       </select>
-      <label>Назва зустрічі (необов'язково)</label>
-      <input type="text" id="bTitle" maxlength="60" placeholder="Наприклад, зустріч з клієнтом">
+      <label for="bTitle" data-t="meetingName">Назва зустрічі (необов'язково)</label>
+      <input type="text" id="bTitle" maxlength="60">
       <div class="row">
-        <button class="btn" type="submit">Забронювати</button>
-        <button class="btn ghost" type="button" id="cancelDialog">Скасувати</button>
+        <button class="btn" type="submit" data-t="book">Забронювати</button>
+        <button class="btn ghost" type="button" id="cancelDialog" data-t="close">Закрити</button>
       </div>
-      <p class="msg" id="bookMsg"></p>
+      <p class="msg" id="bookMsg" role="status"></p>
     </form>
   </dialog>
 
   <!-- ===== JAVASCRIPT ===== -->
   <script type="module">
-    import { createClient } from '@supabase/supabase-js';
-
-    // ---------- 1. ПІДКЛЮЧЕННЯ ДО SUPABASE ----------
-    // Ці два значення публічні: дані захищають правила (policy) у базі.
-    const SUPABASE_URL = 'https://nyvgwyonfvqupicvavmk.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_PcsLcyjCuNKJwrC0yoEIRQ_R9m1ERto';
-    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const SLOT_MINUTES = 30;        // крок розкладу
     const $ = id => document.getElementById(id);
+    const SLOT_MINUTES = 30;        // крок розкладу
+
+    // ---------- 1. СЛОВНИК: усі тексти двома мовами ----------
+    const T = {
+      uk: {
+        title: 'Бронювання переговорок', back: '← До портфоліо', subtitle: 'Чотири кімнати, максимум дві години',
+        signIn: 'Вхід', password: 'Пароль (мінімум 6 символів)', signInBtn: 'Увійти', signUp: 'Зареєструватися',
+        demoOffer: 'Просто дивитеся? Спробуйте демо з вигаданими даними, без реєстрації.', demoOpen: 'Відкрити демо',
+        demoNote: 'Це демо: імена й зустрічі вигадані, а бронювання зникнуть, коли ви закриєте сторінку.', demoExit: 'До входу',
+        listOnly: 'Доступ лише за списком', notListed: 'Вашого email ще немає у списку. Зверніться до адміністратора, щоб вас додали.',
+        signOut: 'Вийти', refresh: 'Оновити', schedule: 'Розклад', prevDay: 'Попередній день', nextDay: 'Наступний день',
+        hint: 'Натисніть на вільний час, щоб забронювати. Зелені бронювання ваші.', mine: 'Мої бронювання',
+        newBooking: 'Нове бронювання', room: 'Кімната', start: 'Початок', duration: 'Тривалість',
+        d30: '30 хвилин', d60: '1 година', d90: '1,5 години', d120: '2 години',
+        meetingName: "Назва зустрічі (необов'язково)", book: 'Забронювати', close: 'Закрити',
+        badLogin: 'Не вдалося увійти: перевірте email і пароль.', needBoth: 'Введіть email і пароль (мінімум 6 символів).',
+        signUpError: 'Помилка реєстрації: ', checkMail: 'Перевірте пошту й підтвердьте email, потім увійдіть.',
+        signedInAs: 'Ви увійшли як ', upTo: n => `до ${n} осіб`, loadError: 'Не вдалося завантажити розклад.',
+        free: 'Забронювати', past: 'Не можна бронювати в минулому.', taken: 'Цей час уже зайнятий. Виберіть інший.',
+        tooLong: 'Максимальна тривалість: 2 години.', noAccess: 'Немає доступу: бронювати можуть лише користувачі зі списку.',
+        error: 'Помилка: ', none: 'Майбутніх бронювань немає.', cancel: 'Скасувати', sure: 'Точно скасувати?',
+        cancelError: 'Не вдалося скасувати. Спробуйте ще раз.', noServer: 'Немає зв\'язку із сервером. Можна відкрити демо.',
+      },
+      en: {
+        title: 'Meeting room booking', back: '← Back to portfolio', subtitle: 'Four rooms, two hours at most',
+        signIn: 'Sign in', password: 'Password (at least 6 characters)', signInBtn: 'Sign in', signUp: 'Sign up',
+        demoOffer: 'Just looking? Try the demo with made-up data, no sign-up needed.', demoOpen: 'Open the demo',
+        demoNote: 'This is a demo: names and meetings are made up, and bookings disappear when you close the page.', demoExit: 'Go to sign-in',
+        listOnly: 'Members only', notListed: 'Your email is not on the list yet. Ask the administrator to add you.',
+        signOut: 'Sign out', refresh: 'Refresh', schedule: 'Schedule', prevDay: 'Previous day', nextDay: 'Next day',
+        hint: 'Click a free slot to book it. Green bookings are yours.', mine: 'My bookings',
+        newBooking: 'New booking', room: 'Room', start: 'Start', duration: 'Duration',
+        d30: '30 minutes', d60: '1 hour', d90: '1.5 hours', d120: '2 hours',
+        meetingName: 'Meeting name (optional)', book: 'Book', close: 'Close',
+        badLogin: 'Could not sign in: check your email and password.', needBoth: 'Enter an email and a password (at least 6 characters).',
+        signUpError: 'Sign-up error: ', checkMail: 'Check your inbox, confirm your email, then sign in.',
+        signedInAs: 'Signed in as ', upTo: n => `up to ${n} people`, loadError: 'Could not load the schedule.',
+        free: 'Book', past: 'You cannot book in the past.', taken: 'This time is already taken. Pick another.',
+        tooLong: 'The longest booking is 2 hours.', noAccess: 'No access: only people on the list can book.',
+        error: 'Error: ', none: 'No upcoming bookings.', cancel: 'Cancel booking', sure: 'Really cancel?',
+        cancelError: 'Could not cancel. Try again.', noServer: 'Cannot reach the server. You can open the demo.',
+      },
+    };
+    let lang = new URLSearchParams(location.search).get('lang');
+    try { lang = lang || localStorage.getItem('lang'); } catch { }
+    if (!T[lang]) lang = /^(uk|ru)/i.test(navigator.language || 'uk') ? 'uk' : 'en';
+    const t = key => T[lang][key];
 
     // ---------- 2. СТАН ----------
+    let api = null;                 // звідки беремо дані: справжня база або демо
+    let demo = false;
     let user = null;                // хто увійшов
-    let rooms = [];                 // список кімнат з бази
+    let rooms = [];                 // список кімнат
     let bookings = [];              // бронювання на вибраний день
     let day = startOfDay(new Date());
 
-    // ---------- 3. ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ ДАТ ----------
+    // ---------- 3. ДОПОМІЖНІ ФУНКЦІЇ ----------
     function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+    function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return startOfDay(x); }
     function addMinutes(d, m) { return new Date(d.getTime() + m * 60000); }
-    function hhmm(d) { return d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); }
-    function dayName(d) { return d.toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'long' }); }
+    const locale = () => lang === 'uk' ? 'uk-UA' : 'en-GB';
+    function hhmm(d) { return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }); }
+    function dayName(d) { return d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'long' }); }
     // Формат для поля datetime-local: 2026-11-13T15:30
     function toLocalInput(d) {
       const p = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
+    // Робить текст безпечним: якщо хтось назве зустріч <b>...</b>, це покажеться як текст, а не як код
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const roomName = r => r.names ? r.names[lang] : r.name;
+    const titleOf = b => b.titles ? b.titles[lang] : b.title;
+    function show(el, kind, text) { el.className = 'msg ' + kind; el.textContent = text; }
 
-    // ---------- 4. ВХІД І РЕЄСТРАЦІЯ ----------
-    $('authForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
-      $('authMsg').className = 'msg error';
-      $('authMsg').textContent = error ? 'Не вдалося увійти: перевір email і пароль.' : '';
-    });
+    // ---------- 4. СПРАВЖНЯ БАЗА (SUPABASE) ----------
+    // Ці два значення публічні: дані захищають правила (policy) у базі.
+    const SUPABASE_URL = 'https://nyvgwyonfvqupicvavmk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_PcsLcyjCuNKJwrC0yoEIRQ_R9m1ERto';
+    let db = null;
 
-    $('signupBtn').addEventListener('click', async () => {
-      const email = $('email').value, password = $('password').value;
-      if (!email || password.length < 6) {
-        $('authMsg').className = 'msg error';
-        $('authMsg').textContent = 'Введи email і пароль (мінімум 6 символів).';
-        return;
+    async function connect() {
+      if (db) return;
+      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      db = createClient(SUPABASE_URL, SUPABASE_KEY);
+      // Supabase повідомляє, коли користувач увійшов або вийшов
+      db.auth.onAuthStateChange((_event, session) => {
+        if (demo) return;
+        user = session?.user ?? null;
+        setTimeout(showScreen, 0);
+      });
+    }
+
+    const realApi = {
+      isMember: async () => (await db.rpc('is_resident')).data,
+      rooms: () => db.from('rooms').select('*').order('id'),
+      // Усі бронювання, які перетинаються з проміжком
+      between: (from, to) => db.from('bookings').select('*')
+        .lt('starts_at', to.toISOString()).gt('ends_at', from.toISOString()).order('starts_at'),
+      mine: () => db.from('bookings').select('*')
+        .eq('user_id', user.id).gt('ends_at', new Date().toISOString()).order('starts_at'),
+      add: b => db.from('bookings').insert(b),
+      remove: id => db.from('bookings').delete().eq('id', id),
+    };
+
+    // ---------- 5. ДЕМО: ті самі дії, але дані живуть лише в пам'яті сторінки ----------
+    const demoApi = (() => {
+      const list = [], ready = new Set();
+      const ROOMS = [
+        { id: 1, capacity: 12, names: { uk: 'Велика', en: 'Large' } },
+        { id: 2, capacity: 6, names: { uk: 'Мала', en: 'Small' } },
+        { id: 3, capacity: 4, names: { uk: 'Для дзвінків 1', en: 'Call room 1' } },
+        { id: 4, capacity: 2, names: { uk: 'Для дзвінків 2', en: 'Call room 2' } },
+      ];
+      // [кімната, година початку, хвилин, назва українською, назва англійською, моє?]
+      const PLANS = [
+        [[1, 10, 120, 'Планування кварталу', 'Quarter planning'], [2, 9, 60, 'Співбесіда', 'Interview'], [2, 13, 90, 'Огляд дизайну', 'Design review'], [3, 11, 60, 'Дзвінок з Марком', 'Call with Marko'], [4, 9.5, 30, 'Англійська', 'English lesson'], [1, 15, 90, 'Демо продукту', 'Product demo'], [3, 15.5, 60, 'Моя зустріч', 'My meeting', 1]],
+        [[2, 10, 60, 'Моя зустріч', 'My meeting', 1], [1, 11, 120, 'Воркшоп', 'Workshop'], [3, 9, 60, 'Дзвінок з Оленою', 'Call with Olena'], [4, 13, 90, 'Консультація', 'Consultation'], [2, 14.5, 60, 'Команда маркетингу', 'Marketing team']],
+        [[1, 9.5, 90, 'Навчання', 'Training'], [2, 12, 120, 'Ретроспектива', 'Retrospective'], [3, 14, 30, 'Дзвінок', 'Call'], [4, 10, 60, 'Співбесіда', 'Interview']],
+      ];
+      const insert = (room_id, start, end, extra) => list.push({ id: 'd' + (list.length + 1), room_id, starts_at: start.toISOString(), ends_at: end.toISOString(), ...extra });
+      function fill(d) {              // наповнює день вигаданими зустрічами, коли його вперше відкрили
+        const key = d.toDateString();
+        if (ready.has(key)) return;
+        ready.add(key);
+        const n = Math.round((startOfDay(d) - startOfDay(new Date())) / 864e5);
+        for (const [room, h, len, uk, en, my] of PLANS[((n % 3) + 3) % 3]) {
+          const s = addMinutes(startOfDay(d), h * 60);
+          insert(room, s, addMinutes(s, len), { titles: { uk, en }, user_id: my && n >= 0 && n < 2 ? 'me' : 'x' });
+        }
       }
-      const { data, error } = await db.auth.signUp({ email, password });
-      if (error) {
-        $('authMsg').className = 'msg error';
-        $('authMsg').textContent = 'Помилка реєстрації: ' + error.message;
-      } else if (!data.session) {
-        $('authMsg').className = 'msg ok';
-        $('authMsg').textContent = 'Перевір пошту й підтвердь email, потім увійди.';
-      }
-    });
+      const sorted = f => ({ data: list.filter(f).sort((a, b) => a.starts_at.localeCompare(b.starts_at)) });
+      return {
+        isMember: async () => true,
+        rooms: async () => ({ data: ROOMS }),
+        between: async (from, to) => { fill(from); return sorted(b => new Date(b.starts_at) < to && new Date(b.ends_at) > from); },
+        mine: async () => { fill(startOfDay(new Date())); fill(addDays(new Date(), 1)); return sorted(b => b.user_id === 'me' && new Date(b.ends_at) > new Date()); },
+        add: async b => {
+          const s = new Date(b.starts_at), e = new Date(b.ends_at);
+          fill(startOfDay(s)); fill(startOfDay(e));
+          // Ті самі правила й коди помилок, що й у справжній базі
+          if (e - s > 120 * 60000) return { error: { code: '23514' } };
+          if (list.some(x => x.room_id === b.room_id && new Date(x.starts_at) < e && s < new Date(x.ends_at))) return { error: { code: '23P01' } };
+          insert(b.room_id, s, e, { title: b.title || (lang === 'uk' ? 'Моя зустріч' : 'My meeting'), user_id: 'me' });
+          return {};
+        },
+        remove: async id => { list.splice(list.findIndex(b => b.id === id), 1); return {}; },
+      };
+    })();
 
-    const logout = () => db.auth.signOut();
-    $('logoutBtn').addEventListener('click', logout);
-    $('logoutBtn2').addEventListener('click', logout);
+    // ---------- 6. ЯКИЙ ЕКРАН ПОКАЗАТИ ----------
+    async function start() {
+      demo = location.hash === '#demo';
+      rooms = []; bookings = []; user = null;
+      if (demo) { api = demoApi; user = { id: 'me' }; return showScreen(); }
+      api = realApi;
+      showScreen();
+      try {
+        await connect();
+        const { data } = await db.auth.getSession();
+        if (demo) return;
+        user = data.session?.user ?? null;
+        if (user) showScreen();
+      } catch (e) { console.error(e); show($('authMsg'), 'error', t('noServer')); }
+    }
 
-    // Supabase повідомляє, коли користувач увійшов або вийшов
-    db.auth.onAuthStateChange((_event, session) => {
-      user = session?.user ?? null;
-      setTimeout(showScreen, 0);
-    });
-
-    // ---------- 5. ЯКИЙ ЕКРАН ПОКАЗАТИ ----------
     async function showScreen() {
       $('authCard').hidden = $('notResident').hidden = $('app').hidden = true;
       if (!user) { $('authCard').hidden = false; return; }
 
       // Питаємо базу: чи є цей email у списку?
-      const { data: isResident } = await db.rpc('is_resident');
-      if (!isResident) { $('notResident').hidden = false; return; }
+      if (!await api.isMember()) { $('notResident').hidden = false; return; }
 
-      $('whoami').textContent = 'Ти увійшов як ' + user.email;
+      $('demoNote').hidden = !demo;
+      $('userBar').hidden = demo;
+      $('whoami').textContent = t('signedInAs') + user.email;
       $('app').hidden = false;
       if (!rooms.length) await loadRooms();
       await loadDay();
+      scrollToWorkday();
     }
+    $('demoBtn').addEventListener('click', () => { location.hash = 'demo'; });
+    $('demoExit').addEventListener('click', () => { location.hash = 'login'; });
+    addEventListener('hashchange', start);
 
-    // ---------- 6. ЧИТАЄМО ДАНІ З БАЗИ ----------
+    // ---------- 7. ВХІД І РЕЄСТРАЦІЯ ----------
+    $('authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!db) { show($('authMsg'), 'error', t('noServer')); return; }
+      const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('password').value });
+      show($('authMsg'), 'error', error ? t('badLogin') : '');
+    });
+    $('signupBtn').addEventListener('click', async () => {
+      const email = $('email').value, password = $('password').value;
+      if (!email || password.length < 6) { show($('authMsg'), 'error', t('needBoth')); return; }
+      if (!db) { show($('authMsg'), 'error', t('noServer')); return; }
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) show($('authMsg'), 'error', t('signUpError') + error.message);
+      else if (!data.session) show($('authMsg'), 'ok', t('checkMail'));
+    });
+    const logout = () => db.auth.signOut();
+    $('logoutBtn').addEventListener('click', logout);
+    $('logoutBtn2').addEventListener('click', logout);
+
+    // ---------- 8. ЧИТАЄМО ДАНІ ----------
     async function loadRooms() {
-      const { data, error } = await db.from('rooms').select('*').order('id');
+      const { data, error } = await api.rooms();
       if (error) { console.error(error); return; }
       rooms = data;
-      $('bRoom').innerHTML = rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
     }
-
     async function loadDay() {
-      const from = day, to = addMinutes(day, 24 * 60);
-      // Беремо всі бронювання, які перетинаються з цим днем
-      const { data, error } = await db.from('bookings')
-        .select('*')
-        .lt('starts_at', to.toISOString())
-        .gt('ends_at', from.toISOString())
-        .order('starts_at');
-      if (error) { console.error(error); $('schedule').innerHTML = '<p class="msg error" style="padding:12px">Не вдалося завантажити розклад.</p>'; return; }
+      const { data, error } = await api.between(day, addDays(day, 1));
+      if (error) { console.error(error); $('schedule').innerHTML = `<p class="msg error" style="padding:12px">${t('loadError')}</p>`; return; }
       bookings = data;
       renderSchedule();
       loadMine();
     }
 
-    // ---------- 7. МАЛЮЄМО РОЗКЛАД ----------
+    // ---------- 9. МАЛЮЄМО РОЗКЛАД ----------
     function renderSchedule() {
       $('dayLabel').textContent = dayName(day);
-      const now = new Date();
+      const now = new Date(), chosen = $('bRoom').value;
+      $('bRoom').innerHTML = rooms.map(r => `<option value="${esc(r.id)}">${esc(roomName(r))}, ${esc(t('upTo')(r.capacity))}</option>`).join('');
+      if (chosen) $('bRoom').value = chosen;
+
       let html = '<table><thead><tr><th></th>';
-      for (const r of rooms) {
-        const kind = r.name.split(' ')[0];
-        html += `<th>${kind}<small>до ${r.capacity} осіб</small></th>`;
-      }
+      for (const r of rooms) html += `<th>${esc(r.names ? roomName(r) : r.name.split(' ')[0])}<small>${esc(t('upTo')(r.capacity))}</small></th>`;
       html += '</tr></thead><tbody>';
 
       for (let m = 0; m < 24 * 60; m += SLOT_MINUTES) {
-        const t = addMinutes(day, m);
-        html += `<tr><td class="time">${hhmm(t)}</td>`;
+        const time = addMinutes(day, m);
+        html += `<tr data-min="${m}"><td class="time">${m % 60 ? '' : hhmm(time)}</td>`;
         for (const r of rooms) {
           // Чи зайнята ця кімната в цей момент?
-          const b = bookings.find(x => x.room_id === r.id && new Date(x.starts_at) <= t && t < new Date(x.ends_at));
+          const b = bookings.find(x => x.room_id === r.id && new Date(x.starts_at) <= time && time < new Date(x.ends_at));
           if (b) {
-            const mine = b.user_id === user.id;
-            const isFirst = m === 0 || addMinutes(t, -SLOT_MINUTES) < new Date(b.starts_at);   // підпис лише в першій клітинці
-            const who = b.title || b.user_email.split('@')[0];
-            html += `<td class="slot busy ${mine ? 'mine' : ''}" title="${hhmm(new Date(b.starts_at))}–${hhmm(new Date(b.ends_at))} · ${who}">
-                       ${isFirst ? `<span class="who">${who}</span>` : ''}</td>`;
+            const s = new Date(b.starts_at), e = new Date(b.ends_at);
+            const isFirst = m === 0 || addMinutes(time, -SLOT_MINUTES) < s;   // підпис лише в першій клітинці
+            const isLast = addMinutes(time, SLOT_MINUTES) >= e;
+            const who = esc(titleOf(b) || (b.user_email ?? '').split('@')[0]);
+            html += `<td class="slot busy ${b.user_id === user.id ? 'mine' : ''} ${isLast ? 'last' : ''}" title="${hhmm(s)}–${hhmm(e)} · ${who}">${isFirst ? `<span class="who">${who}</span>` : ''}</td>`;
           } else {
-            const past = addMinutes(t, SLOT_MINUTES) <= now;
-            html += `<td class="slot ${past ? 'past' : ''}"><button ${past ? 'disabled' : ''} data-room="${r.id}" data-time="${t.toISOString()}">+</button></td>`;
+            const past = addMinutes(time, SLOT_MINUTES) <= now;
+            html += `<td class="slot"><button ${past ? 'disabled' : ''} data-room="${esc(r.id)}" data-time="${time.toISOString()}" aria-label="${esc(`${t('free')}: ${roomName(r)}, ${hhmm(time)}`)}">+</button></td>`;
           }
         }
         html += '</tr>';
       }
-      html += '</tbody></table>';
-      $('schedule').innerHTML = html;
-
-      // Прокручуємо до поточної години, якщо дивимось на сьогодні
-      if (startOfDay(now).getTime() === day.getTime()) {
-        const rowHeight = 35;
-        $('schedule').scrollTop = Math.max(0, (now.getHours() * 2 - 1) * rowHeight);
-      }
+      const top = $('schedule').scrollTop;
+      $('schedule').innerHTML = html + '</tbody></table>';
+      $('schedule').scrollTop = top;    // автооновлення не збиває прокрутку
+    }
+    // Відкриваємо розклад на робочому ранку, а не на півночі
+    function scrollToWorkday() {
+      const head = $('schedule').querySelector('thead'), row = $('schedule').querySelector('tr[data-min="540"]');
+      if (row) $('schedule').scrollTop = row.offsetTop - head.offsetHeight;
     }
 
     // Клік по вільній клітинці відкриває вікно бронювання
@@ -334,69 +501,80 @@
     });
     $('cancelDialog').addEventListener('click', () => $('bookDialog').close());
 
-    // ---------- 8. СТВОРЮЄМО БРОНЮВАННЯ ----------
+    // ---------- 10. СТВОРЮЄМО БРОНЮВАННЯ ----------
     $('bookForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const start = new Date($('bStart').value);
-      const end = addMinutes(start, Number($('bDuration').value));
       const msg = $('bookMsg');
-      msg.className = 'msg error';
+      const begin = new Date($('bStart').value);
+      const end = addMinutes(begin, Number($('bDuration').value));
+      if (begin < addMinutes(new Date(), -SLOT_MINUTES)) { show(msg, 'error', t('past')); return; }
 
-      if (start < addMinutes(new Date(), -SLOT_MINUTES)) { msg.textContent = 'Не можна бронювати в минулому.'; return; }
-
-      const { error } = await db.from('bookings').insert({
+      const { error } = await api.add({
         room_id: Number($('bRoom').value),
         title: $('bTitle').value.trim() || null,
-        starts_at: start.toISOString(),
+        starts_at: begin.toISOString(),
         ends_at: end.toISOString(),
       });
-
       if (error) {
         // Пояснюємо помилки бази людською мовою
-        if (error.code === '23P01') msg.textContent = 'Цей час уже зайнятий. Вибери інший.';
-        else if (error.code === '23514') msg.textContent = 'Максимальна тривалість — 2 години.';
-        else if (error.code === '42501') msg.textContent = 'Немає доступу: бронювати можуть лише користувачі зі списку.';
-        else msg.textContent = 'Помилка: ' + error.message;
+        const known = { '23P01': 'taken', '23514': 'tooLong', '42501': 'noAccess' }[error.code];
+        show(msg, 'error', known ? t(known) : t('error') + error.message);
         return;
       }
       $('bookDialog').close();
-      day = startOfDay(start);
+      day = startOfDay(begin);
       loadDay();
     });
 
-    // ---------- 9. МОЇ БРОНЮВАННЯ ТА СКАСУВАННЯ ----------
+    // ---------- 11. МОЇ БРОНЮВАННЯ ТА СКАСУВАННЯ ----------
     async function loadMine() {
-      const { data, error } = await db.from('bookings')
-        .select('*')
-        .eq('user_id', user.id)
-        .gt('ends_at', new Date().toISOString())
-        .order('starts_at');
+      const { data, error } = await api.mine();
       const box = $('myBookings');
-      if (error || !data.length) { box.innerHTML = '<p class="muted">Майбутніх бронювань немає.</p>'; return; }
+      if (error || !data.length) { box.innerHTML = `<p class="muted" style="margin:0">${t('none')}</p>`; return; }
       box.innerHTML = data.map(b => {
-        const room = rooms.find(r => r.id === b.room_id)?.name ?? '';
-        const s = new Date(b.starts_at), en = new Date(b.ends_at);
+        const room = rooms.find(r => r.id === b.room_id);
+        const s = new Date(b.starts_at), e = new Date(b.ends_at), title = titleOf(b);
         return `<div class="booking">
-                  <div><strong>${room}</strong><br>
-                    <span class="muted">${dayName(s)}, ${hhmm(s)}–${hhmm(en)}${b.title ? ' · ' + b.title : ''}</span></div>
-                  <button class="btn ghost small" data-cancel="${b.id}">Скасувати</button>
+                  <div><strong>${esc(room ? roomName(room) : '')}</strong><br>
+                    <span class="muted">${dayName(s)}, ${hhmm(s)}–${hhmm(e)}${title ? ' · ' + esc(title) : ''}</span></div>
+                  <button class="btn ghost small" data-cancel="${esc(b.id)}">${t('cancel')}</button>
                 </div>`;
       }).join('');
     }
-
+    // Перше натискання перепитує, друге скасовує
     $('myBookings').addEventListener('click', async e => {
-      const id = e.target.dataset.cancel;
-      if (!id || !confirm('Скасувати це бронювання?')) return;
-      const { error } = await db.from('bookings').delete().eq('id', id);
-      if (error) alert('Не вдалося скасувати: ' + error.message);
+      const btn = e.target.closest('[data-cancel]');
+      if (!btn) return;
+      if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = t('sure'); return; }
+      const { error } = await api.remove(btn.dataset.cancel);
+      if (error) { btn.textContent = t('cancelError'); delete btn.dataset.sure; return; }
       loadDay();
     });
 
-    // ---------- 10. НАВІГАЦІЯ ПО ДНЯХ І ОНОВЛЕННЯ ----------
-    $('prevDay').addEventListener('click', () => { day = startOfDay(addMinutes(day, -22 * 60)); loadDay(); });
-    $('nextDay').addEventListener('click', () => { day = startOfDay(addMinutes(day, 26 * 60)); loadDay(); });
+    // ---------- 12. НАВІГАЦІЯ, ОНОВЛЕННЯ, МОВА ----------
+    $('prevDay').addEventListener('click', () => { day = addDays(day, -1); loadDay(); });
+    $('nextDay').addEventListener('click', () => { day = addDays(day, 1); loadDay(); });
     $('refreshBtn').addEventListener('click', loadDay);
-    setInterval(() => { if (user && !$('app').hidden) loadDay(); }, 30000);  // автооновлення кожні 30 с
+    // автооновлення кожні 30 с, але не тоді, коли людина підтверджує скасування
+    setInterval(() => { if (!demo && user && !$('app').hidden && !document.querySelector('[data-sure]')) loadDay(); }, 30000);
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.title = t('title');
+      document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+      document.querySelectorAll('[data-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.aria)); });
+      $('langBtn').textContent = lang === 'uk' ? 'EN' : 'UA';
+      $('langBtn').setAttribute('aria-label', lang === 'uk' ? 'Switch to English' : 'Перемкнути на українську');
+      if (user?.email) $('whoami').textContent = t('signedInAs') + user.email;
+      if (!$('app').hidden && rooms.length) { renderSchedule(); loadMine(); }
+    }
+    $('langBtn').addEventListener('click', () => {
+      lang = lang === 'uk' ? 'en' : 'uk';
+      try { localStorage.setItem('lang', lang); } catch { }
+      applyLang();
+    });
+    applyLang();
+    start();
   </script>
 </body>
 </html>
