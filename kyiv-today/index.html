@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Київ сьогодні — погода і курс</title>
+  <title data-en="Kyiv Today: weather and exchange rates">Київ сьогодні — погода і курс</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="Київ сьогодні — погода і курс">
   <meta property="og:description" content="Погода в Києві з прогнозом на 3 дні, офіційний курс НБУ і конвертер валют.">
@@ -15,6 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <script src="../lang.js"></script>
 
   <!-- ===== СТИЛІ (CSS) ===== -->
   <style>
@@ -278,24 +280,24 @@
 <body>
   <!-- ===== HTML ===== -->
   <div class="wrap">
-    <a href="../" class="back">← До портфоліо</a>
+    <a href="../index.html" class="back" data-en="← Back to portfolio">← До портфоліо</a>
 
     <header>
       <div>
-        <p class="eyebrow">Дашборд</p>
-        <h1>Київ сьогодні</h1>
+        <p class="eyebrow" data-en="Dashboard">Дашборд</p>
+        <h1 data-en="Kyiv Today">Київ сьогодні</h1>
         <div class="today" id="today"></div>
       </div>
       <div class="head-right">
         <span class="clock" id="clock"></span>
-        <button class="refresh" id="refreshBtn"><span class="spin">↻</span> Оновити</button>
+        <button class="refresh" id="refreshBtn"><span class="spin">↻</span> <span data-en="Refresh">Оновити</span></button>
       </div>
     </header>
 
     <div class="grid">
       <!-- Погода зараз -->
       <section class="card weather span-2">
-        <h2>Погода зараз</h2>
+        <h2 data-en="Weather now">Погода зараз</h2>
         <div id="weather">
           <div class="skeleton" style="height:110px;max-width:360px"></div>
           <div class="skeleton" style="height:42px;max-width:480px;margin-top:24px"></div>
@@ -304,7 +306,7 @@
 
       <!-- Прогноз -->
       <section class="card">
-        <h2>Прогноз</h2>
+        <h2 data-en="Forecast">Прогноз</h2>
         <div id="forecast">
           <div class="skeleton" style="height:56px"></div>
           <div class="skeleton" style="height:56px;margin-top:10px"></div>
@@ -314,7 +316,7 @@
 
       <!-- Курс НБУ -->
       <section class="card span-3">
-        <h2>Курс НБУ</h2>
+        <h2 data-en="National Bank rates">Курс НБУ</h2>
         <div id="rates" class="rates">
           <div class="skeleton" style="height:120px"></div>
           <div class="skeleton" style="height:120px"></div>
@@ -326,16 +328,16 @@
 
       <!-- Конвертер -->
       <section class="card span-3" id="converterCard" hidden>
-        <h2>Конвертер</h2>
+        <h2 data-en="Converter">Конвертер</h2>
         <div class="converter">
           <label class="conv-side">
-            <input type="number" id="convAmount" value="100" min="0" inputmode="decimal" aria-label="Сума">
-            <select id="convFrom" aria-label="З валюти"></select>
+            <input type="number" id="convAmount" value="100" min="0" inputmode="decimal" aria-label="Сума" data-en-aria-label="Amount">
+            <select id="convFrom" aria-label="З валюти" data-en-aria-label="From currency"></select>
           </label>
-          <button class="swap" id="swapBtn" type="button" aria-label="Поміняти напрямок">⇄</button>
+          <button class="swap" id="swapBtn" type="button" aria-label="Поміняти напрямок" data-en-aria-label="Swap direction">⇄</button>
           <div class="conv-side">
             <output id="convResult">—</output>
-            <select id="convTo" aria-label="У валюту"></select>
+            <select id="convTo" aria-label="У валюту" data-en-aria-label="To currency"></select>
           </div>
         </div>
       </section>
@@ -343,7 +345,7 @@
 
     <footer>
       <span>
-        Дані: <a href="https://bank.gov.ua/ua/open-data/api-dev" target="_blank" rel="noopener">Національний банк України</a> ·
+        <span data-en="Data:">Дані:</span> <a href="https://bank.gov.ua/ua/open-data/api-dev" target="_blank" rel="noopener" data-en="National Bank of Ukraine">Національний банк України</a> ·
         <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
       </span>
       <span id="updated"></span>
@@ -352,16 +354,18 @@
 
   <!-- ===== JAVASCRIPT ===== -->
   <script>
+    applyLang();   // тексти двома мовами, див. ../lang.js
+
     // ---------- 1. НАЛАШТУВАННЯ ----------
     // Координати Києва для погоди
     const CITY = { name: 'Київ', lat: 50.45, lon: 30.52 };
 
     // Які валюти показувати (коди як у НБУ) і їхні прапорці
     const CURRENCIES = [
-      { code: 'USD', flag: '🇺🇸', name: 'Долар США' },
-      { code: 'EUR', flag: '🇪🇺', name: 'Євро' },
-      { code: 'GBP', flag: '🇬🇧', name: 'Фунт стерлінгів' },
-      { code: 'PLN', flag: '🇵🇱', name: 'Злотий' },
+      { code: 'USD', flag: '🇺🇸', name: tr('Долар США', 'US dollar') },
+      { code: 'EUR', flag: '🇪🇺', name: tr('Євро', 'Euro') },
+      { code: 'GBP', flag: '🇬🇧', name: tr('Фунт стерлінгів', 'Pound sterling') },
+      { code: 'PLN', flag: '🇵🇱', name: tr('Злотий', 'Polish zloty') },
     ];
 
     // Адреси API: сюди сторінка «стукає» по дані
@@ -378,16 +382,16 @@
 
     // Коди погоди Open-Meteo → емодзі та опис
     function weatherInfo(code) {
-      if (code === 0) return ['☀️', 'Ясно'];
-      if (code <= 2) return ['🌤️', 'Мінлива хмарність'];
-      if (code === 3) return ['☁️', 'Хмарно'];
-      if (code <= 48) return ['🌫️', 'Туман'];
-      if (code <= 57) return ['🌦️', 'Мряка'];
-      if (code <= 67) return ['🌧️', 'Дощ'];
-      if (code <= 77) return ['❄️', 'Сніг'];
-      if (code <= 82) return ['🌧️', 'Злива'];
-      if (code <= 86) return ['🌨️', 'Снігопад'];
-      return ['⛈️', 'Гроза'];
+      if (code === 0) return ['☀️', tr('Ясно', 'Clear')];
+      if (code <= 2) return ['🌤️', tr('Мінлива хмарність', 'Partly cloudy')];
+      if (code === 3) return ['☁️', tr('Хмарно', 'Cloudy')];
+      if (code <= 48) return ['🌫️', tr('Туман', 'Fog')];
+      if (code <= 57) return ['🌦️', tr('Мряка', 'Drizzle')];
+      if (code <= 67) return ['🌧️', tr('Дощ', 'Rain')];
+      if (code <= 77) return ['❄️', tr('Сніг', 'Snow')];
+      if (code <= 82) return ['🌧️', tr('Злива', 'Showers')];
+      if (code <= 86) return ['🌨️', tr('Снігопад', 'Snow showers')];
+      return ['⛈️', tr('Гроза', 'Thunderstorm')];
     }
 
     // ---------- 2. ДАНІ, ЯКІ МИ ОТРИМАЛИ ----------
@@ -415,16 +419,16 @@
             </div>
           </div>
           <div class="stats">
-            <span class="stat">Відчувається як<b>${Math.round(c.apparent_temperature)}°</b></span>
-            <span class="stat">Вітер<b>${Math.round(c.wind_speed_10m)} км/год</b></span>
-            <span class="stat">Вологість<b>${Math.round(c.relative_humidity_2m)}%</b></span>
+            <span class="stat">${tr('Відчувається як', 'Feels like')}<b>${Math.round(c.apparent_temperature)}°</b></span>
+            <span class="stat">${tr('Вітер', 'Wind')}<b>${Math.round(c.wind_speed_10m)} ${tr('км/год', 'km/h')}</b></span>
+            <span class="stat">${tr('Вологість', 'Humidity')}<b>${Math.round(c.relative_humidity_2m)}%</b></span>
           </div>`;
 
         // Прогноз на 3 дні
         const days = data.daily.time.map((date, i) => {
           const [dIcon, dDesc] = weatherInfo(data.daily.weather_code[i]);
-          const name = i === 0 ? 'Сьогодні' : i === 1 ? 'Завтра'
-            : new Date(date + 'T12:00').toLocaleDateString('uk-UA', { weekday: 'long' });
+          const name = i === 0 ? tr('Сьогодні', 'Today') : i === 1 ? tr('Завтра', 'Tomorrow')
+            : new Date(date + 'T12:00').toLocaleDateString(LOCALE, { weekday: 'long' });
           return `
             <div class="day" title="${dDesc}">
               <span class="name">${name}</span>
@@ -436,12 +440,12 @@
         $('forecast').innerHTML = `
           <div class="days">${days}</div>
           <div class="sun">
-            <span>🌅 Схід <b>${time(data.daily.sunrise[0])}</b></span>
-            <span>🌇 Захід <b>${time(data.daily.sunset[0])}</b></span>
+            <span>🌅 ${tr('Схід', 'Sunrise')} <b>${time(data.daily.sunrise[0])}</b></span>
+            <span>🌇 ${tr('Захід', 'Sunset')} <b>${time(data.daily.sunset[0])}</b></span>
           </div>`;
       } catch (error) {
         // Якщо інтернету немає або сервіс не відповів — показуємо зрозуміле повідомлення
-        const msg = '<p class="error">Не вдалося завантажити погоду. Перевір інтернет і натисни «Оновити».</p>';
+        const msg = '<p class="error">' + tr('Не вдалося завантажити погоду. Перевір інтернет і натисни «Оновити».', 'Could not load the weather. Check your connection and press Refresh.') + '</p>';
         $('weather').innerHTML = msg;
         $('forecast').innerHTML = '';
         console.error('Погода:', error);
@@ -479,8 +483,8 @@
           let change = '';
           if (old) {
             const diff = item.rate - old.rate;
-            if (Math.abs(diff) < 0.005) change = '<div class="change same">без змін</div>';
-            else change = `<div class="change ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(2)} ₴ за день</div>`;
+            if (Math.abs(diff) < 0.005) change = '<div class="change same">' + tr('без змін', 'no change') + '</div>';
+            else change = `<div class="change ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(2)} ₴ ${tr('за день', 'since yesterday')}</div>`;
           }
 
           return `
@@ -494,10 +498,10 @@
             </div>`;
         }).join('');
 
-        $('ratesNote').textContent = 'Офіційний курс на ' + date;
+        $('ratesNote').textContent = tr('Офіційний курс на ', 'Official rate for ') + date;
         setupConverter();
       } catch (error) {
-        $('rates').innerHTML = '<p class="error">Не вдалося завантажити курс НБУ. Перевір інтернет і натисни «Оновити».</p>';
+        $('rates').innerHTML = '<p class="error">' + tr('Не вдалося завантажити курс НБУ. Перевір інтернет і натисни «Оновити».', 'Could not load the rates. Check your connection and press Refresh.') + '</p>';
         $('ratesNote').textContent = '';
         $('converterCard').hidden = true;
         console.error('Курс:', error);
@@ -531,19 +535,19 @@
       const from = $('convFrom').value, to = $('convTo').value;
       // Спочатку в гривні, потім у потрібну валюту
       const result = amount * rates[from] / rates[to];
-      $('convResult').textContent = result.toLocaleString('uk-UA', { maximumFractionDigits: 2 });
+      $('convResult').textContent = result.toLocaleString(LOCALE, { maximumFractionDigits: 2 });
     }
 
     // ---------- 6. ЗАПУСК ----------
     function showToday() {
-      $('today').textContent = new Date().toLocaleDateString('uk-UA', {
+      $('today').textContent = new Date().toLocaleDateString(LOCALE, {
         weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Kyiv',
       });
     }
 
     // Годинник за київським часом
     function tick() {
-      $('clock').textContent = new Date().toLocaleTimeString('uk-UA', {
+      $('clock').textContent = new Date().toLocaleTimeString(LOCALE, {
         hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv',
       });
     }
@@ -554,7 +558,7 @@
       // Обидва запити йдуть одночасно, а не по черзі
       await Promise.all([loadWeather(), loadRates()]);
       $('updated').textContent =
-        'Оновлено о ' + new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+        tr('Оновлено о ', 'Updated at ') + new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
       $('refreshBtn').classList.remove('loading');
     }
 

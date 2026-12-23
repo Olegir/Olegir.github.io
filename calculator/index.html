@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор тарифів</title>
+  <title data-en="Pricing calculator">Калькулятор тарифів</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="Калькулятор тарифів">
   <meta property="og:description" content="Порівнює варіанти оплати робочого місця і показує найвигідніший.">
@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
 
+  <script src="../lang.js"></script>
   <style>
     /* ===== КОЛЬОРИ (ті самі, що в портфоліо) ===== */
     :root {
@@ -231,7 +232,7 @@
 
     @media (max-width: 860px) {
       .layout { grid-template-columns: 1fr; }
-      .summary { position: static; }
+      .summary { position: relative; top: 0; }
     }
     @media (max-width: 480px) {
       .wrap { padding: 20px 16px 60px; }
@@ -246,16 +247,16 @@
 
 <body>
   <div class="wrap">
-    <a href="../" class="back">← До портфоліо</a>
+    <a href="../index.html" class="back" data-en="← Back to portfolio">← До портфоліо</a>
 
-    <p class="eyebrow">Калькулятор тарифів</p>
-    <h1>Скільки коштує робоче місце?</h1>
-    <p class="subtitle">Обери, що потрібно, і калькулятор сам підкаже найвигідніший варіант.</p>
+    <p class="eyebrow" data-en="Pricing calculator">Калькулятор тарифів</p>
+    <h1 data-en="How much does a desk cost?">Скільки коштує робоче місце?</h1>
+    <p class="subtitle" data-en="Choose what you need and the calculator will point out the cheapest option.">Обери, що потрібно, і калькулятор сам підкаже найвигідніший варіант.</p>
 
     <!-- Перемикач: робоче місце або кімната -->
     <div class="modes" role="tablist">
-      <button class="mode active" data-mode="desk" role="tab">Робоче місце</button>
-      <button class="mode" data-mode="room" role="tab">Переговорні</button>
+      <button class="mode active" data-mode="desk" role="tab" data-en="Desk">Робоче місце</button>
+      <button class="mode" data-mode="room" role="tab" data-en="Meeting rooms">Переговорні</button>
     </div>
 
     <div class="layout">
@@ -270,7 +271,7 @@
             <label class="switch">
               <input type="checkbox" id="partial">
               <span class="track"></span>
-              <span>Починаю не з 1-го числа</span>
+              <span data-en="I’m not starting on the 1st">Починаю не з 1-го числа</span>
             </label>
             <div class="partial-box" id="partialBox" hidden>
               <input type="date" id="startDate">
@@ -280,26 +281,26 @@
 
           <div class="field">
             <div class="slider-head">
-              <span class="label" style="margin:0" id="daysLabel">Скільки днів на місяць працюватимеш?</span>
+              <span class="label" style="margin:0" id="daysLabel" data-en="How many days a month will you work?">Скільки днів на місяць працюватимеш?</span>
             </div>
             <div class="slider-head">
-              <span class="slider-value" id="daysValue">12<small>днів</small></span>
+              <span class="slider-value" id="daysValue">12<small data-en="days">днів</small></span>
             </div>
             <input type="range" id="days" min="1" max="31" value="12">
             <div class="ticks"><span>1</span><span id="tickMax">31</span></div>
           </div>
 
           <div class="field">
-            <span class="label">Тариф (ціна за місяць при такій кількості днів)</span>
+            <span class="label" data-en="Plan (monthly price for this many days)">Тариф (ціна за місяць при такій кількості днів)</span>
             <div class="options" id="deskOptions"></div>
           </div>
 
           <div class="field">
-            <span class="label">На скільки місяців?</span>
+            <span class="label" data-en="For how many months?">На скільки місяців?</span>
             <div class="counter">
-              <button type="button" id="monthsMinus" aria-label="Менше">−</button>
-              <output id="monthsValue">1 місяць</output>
-              <button type="button" id="monthsPlus" aria-label="Більше">+</button>
+              <button type="button" id="monthsMinus" aria-label="Менше" data-en-aria-label="Less">−</button>
+              <output id="monthsValue" data-en="1 month">1 місяць</output>
+              <button type="button" id="monthsPlus" aria-label="Більше" data-en-aria-label="More">+</button>
             </div>
           </div>
         </div>
@@ -307,27 +308,27 @@
         <!-- Режим «Переговорні» -->
         <div id="roomMode" hidden>
           <div class="field">
-            <span class="label">Кімната</span>
+            <span class="label" data-en="Room">Кімната</span>
             <div class="options" id="roomOptions"></div>
           </div>
 
           <div class="field">
             <div class="slider-head">
-              <span class="label" style="margin:0">Скільки годин потрібна кімната?</span>
+              <span class="label" style="margin:0" data-en="How many hours do you need the room?">Скільки годин потрібна кімната?</span>
             </div>
             <div class="slider-head">
-              <span class="slider-value" id="hoursValue">2<small>години</small></span>
+              <span class="slider-value" id="hoursValue">2<small data-en="hours">години</small></span>
             </div>
             <input type="range" id="hours" min="1" max="9" value="2">
-            <div class="ticks"><span>1 год</span><span>Весь день 9:00–18:00</span></div>
+            <div class="ticks"><span data-en="1 h">1 год</span><span data-en="Full day 9:00–18:00">Весь день 9:00–18:00</span></div>
           </div>
 
           <div class="field">
-            <span class="label">Скільки разів (днів)?</span>
+            <span class="label" data-en="How many days?">Скільки разів (днів)?</span>
             <div class="counter">
-              <button type="button" id="roomDaysMinus" aria-label="Менше">−</button>
-              <output id="roomDaysValue">1 день</output>
-              <button type="button" id="roomDaysPlus" aria-label="Більше">+</button>
+              <button type="button" id="roomDaysMinus" aria-label="Менше" data-en-aria-label="Less">−</button>
+              <output id="roomDaysValue" data-en="1 day">1 день</output>
+              <button type="button" id="roomDaysPlus" aria-label="Більше" data-en-aria-label="More">+</button>
             </div>
           </div>
         </div>
@@ -335,24 +336,26 @@
 
       <!-- ===== ПРАВА ПАНЕЛЬ: підсумок ===== -->
       <aside class="panel summary">
-        <p class="sum-title">Твій вибір</p>
+        <p class="sum-title" data-en="Your choice">Твій вибір</p>
         <p class="sum-choice" id="sumChoice">—</p>
         <div class="total" id="total">$0</div>
         <div class="per" id="per"></div>
         <div class="rows" id="rows"></div>
         <div class="tip" id="tip" hidden></div>
-        <p class="included">Усі послуги входять у вартість</p>
+        <p class="included" data-en="All services included in the price">Усі послуги входять у вартість</p>
 
         <div class="actions">
-          <a class="btn primary" id="telegramBtn" target="_blank" rel="noopener">Надіслати в Telegram →</a>
-          <button class="btn ghost" id="copyBtn" type="button">Скопіювати розрахунок</button>
+          <a class="btn primary" id="telegramBtn" target="_blank" rel="noopener" data-en="Send on Telegram →">Надіслати в Telegram →</a>
+          <button class="btn ghost" id="copyBtn" type="button" data-en="Copy the estimate">Скопіювати розрахунок</button>
         </div>
-        <p class="note">Ціни орієнтовні.</p>
+        <p class="note" data-en="Prices are approximate.">Ціни орієнтовні.</p>
       </aside>
     </div>
   </div>
 
   <script>
+    applyLang();   // тексти двома мовами, див. ../lang.js
+
     // =====================================================
     // 1. ЦІНИ. Міняй цифри тут, усе інше перерахується саме
     // =====================================================
@@ -363,16 +366,16 @@
 
     // Місячні тарифи
     const MONTHLY = [
-      { id: "month",     name: "Місяць",    hint: "Безлімітний доступ на місяць", price: 300 },
-      { id: "dedicated", name: "Dedicated", hint: "Закріплене за тобою місце",    price: 325 },
-      { id: "roaming",   name: "Roaming",   hint: "Місячний тариф",               price: 350 },
+      { id: "month",     name: tr("Місяць", "Month"),    hint: tr("Безлімітний доступ на місяць", "Unlimited access for a month"), price: 300 },
+      { id: "dedicated", name: "Dedicated", hint: tr("Закріплене за тобою місце", "A desk reserved for you"),    price: 325 },
+      { id: "roaming",   name: "Roaming",   hint: tr("Місячний тариф", "Monthly plan"),               price: 350 },
     ];
 
     // Кімнати: ціна за годину і за весь день (9:00–18:00)
     const ROOMS = [
-      { id: "skype", name: "Скайп-рум",          hint: "Для дзвінків",   hour: 10, day: 70 },
-      { id: "small", name: "Переговорна до 6",   hint: "2–6 людей",      hour: 20, day: 140 },
-      { id: "big",   name: "Переговорна до 12",  hint: "7–12 людей",     hour: 40, day: 280 },
+      { id: "skype", name: tr("Скайп-рум", "Call room"),          hint: tr("Для дзвінків", "For calls"),   hour: 10, day: 70 },
+      { id: "small", name: tr("Переговорна до 6", "Meeting room for 6"),   hint: tr("2–6 людей", "2–6 people"),      hour: 20, day: 140 },
+      { id: "big",   name: tr("Переговорна до 12", "Meeting room for 12"),  hint: tr("7–12 людей", "7–12 people"),     hour: 40, day: 280 },
     ];
     const FULL_DAY_HOURS = 9;    // з 9:00 до 18:00
 
@@ -393,6 +396,8 @@
 
     const MONTH_NAMES = ["січня", "лютого", "березня", "квітня", "травня", "червня",
                          "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+    const MONTH_NAMES_EN = ["January", "February", "March", "April", "May", "June",
+                            "July", "August", "September", "October", "November", "December"];
 
     // Неповний місяць: скільки днів лишилося до кінця (день початку теж рахується)
     function readPartial() {
@@ -410,7 +415,7 @@
     }
 
     function periodText() {
-      return partial.day + "–" + partial.daysInMonth + " " + MONTH_NAMES[partial.month] +
+      return partial.day + "–" + partial.daysInMonth + " " + tr(MONTH_NAMES, MONTH_NAMES_EN)[partial.month] +
         " (" + plural(partial.left, "день", "дні", "днів") + ")";
     }
 
@@ -434,18 +439,18 @@
       const combo = bestDaysCombo(days);
       const list = [
         {
-          id: "days", name: "Гостьові дні",
-          hint: "$" + DAY_PRICE + " за день",
+          id: "days", name: tr("Гостьові дні", "Day passes"),
+          hint: "$" + DAY_PRICE + tr(" за день", " per day"),
           cost: days * DAY_PRICE,
           detail: plural(days, "день", "дні", "днів") + " × $" + DAY_PRICE,
         },
       ];
       if (combo.packs > 0) {
         list.push({
-          id: "pack", name: "Пакет " + PACK_DAYS + " днів",
-          hint: "$" + PACK_PRICE + " за " + PACK_DAYS + " днів",
+          id: "pack", name: tr("Пакет ", "Pack of ") + PACK_DAYS + tr(" днів", " days"),
+          hint: "$" + PACK_PRICE + tr(" за ", " for ") + PACK_DAYS + tr(" днів", " days"),
           cost: combo.cost,
-          detail: combo.packs + " × пакет" + (combo.single ? " + " + plural(combo.single, "день", "дні", "днів") : ""),
+          detail: combo.packs + tr(" × пакет", " × pack") + (combo.single ? " + " + plural(combo.single, "день", "дні", "днів") : ""),
         });
       }
       // Для днів і пакета наступні місяці коштують так само, як перший
@@ -456,7 +461,7 @@
         hint: partial ? "$" + m.price + " / " + partial.daysInMonth + " × " + plural(partial.left, "день", "дні", "днів") : m.hint,
         cost: monthCost(m.price),
         full: m.price,
-        detail: partial ? "$" + m.price + " / " + partial.daysInMonth + " × " + partial.left + " = " + money(monthCost(m.price)) : "фіксована ціна за місяць",
+        detail: partial ? "$" + m.price + " / " + partial.daysInMonth + " × " + partial.left + " = " + money(monthCost(m.price)) : tr("фіксована ціна за місяць", "fixed monthly price"),
       }));
       return list;
     }
@@ -490,9 +495,9 @@
         btn.type = "button";
         btn.className = "option" + (v.id === chosen.id ? " active" : "");
         btn.innerHTML =
-          (v.id === cheapest.id ? '<span class="best-badge">Найвигідніше</span>' : "") +
+          (v.id === cheapest.id ? '<span class="best-badge">' + tr("Найвигідніше", "Best value") + "</span>" : "") +
           '<span class="name">' + v.name + "</span>" +
-          '<span class="cost">' + money(v.cost) + "<small>" + (partial ? "до кінця міс." : "/ міс") + "</small></span>" +
+          '<span class="cost">' + money(v.cost) + "<small>" + (partial ? tr("до кінця міс.", "to month end") : tr("/ міс", "/ mo")) + "</small></span>" +
           '<span class="hint">' + v.hint + "</span>";
         btn.addEventListener("click", () => { deskChoice = v.id; render(); });
         box.appendChild(btn);
@@ -505,40 +510,40 @@
       const daysCost = days * DAY_PRICE;
       const daysTotal = daysCost * months;
 
-      $("sumChoice").textContent = chosen.name + ", " + plural(days, "день", "дні", "днів") + (partial ? " до кінця місяця" : " на місяць");
+      $("sumChoice").textContent = chosen.name + ", " + plural(days, "день", "дні", "днів") + (partial ? tr(" до кінця місяця", " until month end") : tr(" на місяць", " a month"));
       setTotal(total);
 
       if (partial) {
         $("per").textContent = months > 1
-          ? money(chosen.cost) + " за неповний місяць + " + money(chosen.full) + " × " + plural(months - 1, "місяць", "місяці", "місяців")
-          : "за неповний місяць";
+          ? money(chosen.cost) + tr(" за неповний місяць + ", " for the partial month + ") + money(chosen.full) + " × " + plural(months - 1, "місяць", "місяці", "місяців")
+          : tr("за неповний місяць", "for the partial month");
       } else {
-        $("per").textContent = months > 1 ? money(chosen.cost) + " × " + plural(months, "місяць", "місяці", "місяців") : "за 1 місяць";
+        $("per").textContent = months > 1 ? money(chosen.cost) + " × " + plural(months, "місяць", "місяці", "місяців") : tr("за 1 місяць", "for 1 month");
       }
 
       $("rows").innerHTML =
-        row("Тариф", chosen.name) +
-        (partial ? row("Перший місяць", periodText()) : "") +
-        row("Розрахунок", chosen.detail) +
-        row("Термін", plural(months, "місяць", "місяці", "місяців"));
+        row(tr("Тариф", "Plan"), chosen.name) +
+        (partial ? row(tr("Перший місяць", "First month"), periodText()) : "") +
+        row(tr("Розрахунок", "Calculation"), chosen.detail) +
+        row(tr("Термін", "Length"), plural(months, "місяць", "місяці", "місяців"));
 
       // Підказка про економію
       if (chosen.id === cheapest.id) {
         const save = daysTotal - total;
-        showTip(save > 0 ? "Порівняно з оплатою по днях економиш " + money(save) + "." : "");
+        showTip(save > 0 ? tr("Порівняно з оплатою по днях економиш ", "Compared with paying by the day, you save ") + money(save) + "." : "");
       } else if (["days", "pack", "month"].includes(chosen.id)) {
-        showTip("Варіант «" + cheapest.name + "» дешевший на " + money(total - totalOf(cheapest)) + ".");
+        showTip(tr("Варіант «", "The “") + cheapest.name + tr("» дешевший на ", "” option is cheaper by ") + money(total - totalOf(cheapest)) + ".");
       } else {
         showTip("");
       }
 
       summaryText =
-        "Розрахунок вартості\n" +
-        "Тариф: " + chosen.name + "\n" +
-        (partial ? "Перший місяць: " + periodText() + "\n" : "") +
-        "Днів роботи: " + days + (partial ? " (до кінця місяця)" : " на місяць") + "\n" +
-        "Термін: " + plural(months, "місяць", "місяці", "місяців") + "\n" +
-        "Разом: " + money(total);
+        tr("Розрахунок вартості\n", "Price estimate\n") +
+        tr("Тариф: ", "Plan: ") + chosen.name + "\n" +
+        (partial ? tr("Перший місяць: ", "First month: ") + periodText() + "\n" : "") +
+        tr("Днів роботи: ", "Working days: ") + days + (partial ? tr(" (до кінця місяця)", " (until month end)") : tr(" на місяць", " a month")) + "\n" +
+        tr("Термін: ", "Length: ") + plural(months, "місяць", "місяці", "місяців") + "\n" +
+        tr("Разом: ", "Total: ") + money(total);
     }
 
     function renderRoom() {
@@ -553,7 +558,7 @@
         btn.className = "option" + (r.id === room.id ? " active" : "");
         btn.innerHTML =
           '<span class="name">' + r.name + "</span>" +
-          '<span class="cost">' + money(r.hour) + "<small>/ год · " + money(r.day) + " день</small></span>" +
+          '<span class="cost">' + money(r.hour) + "<small>" + tr("/ год", "/ h") + " · " + money(r.day) + tr(" день", " a day") + "</small></span>" +
           '<span class="hint">' + r.hint + "</span>";
         btn.addEventListener("click", () => { roomChoice = r.id; render(); });
         box.appendChild(btn);
@@ -565,39 +570,41 @@
       const perDay = useDay ? room.day : hourly;
       const total = perDay * roomDays;
 
-      $("sumChoice").textContent = room.name + (useDay ? ", весь день" : ", " + plural(hours, "година", "години", "годин"));
+      $("sumChoice").textContent = room.name + (useDay ? tr(", весь день", ", full day") : ", " + plural(hours, "година", "години", "годин"));
       setTotal(total);
-      $("per").textContent = roomDays > 1 ? money(perDay) + " × " + plural(roomDays, "день", "дні", "днів") : "за 1 день";
+      $("per").textContent = roomDays > 1 ? money(perDay) + " × " + plural(roomDays, "день", "дні", "днів") : tr("за 1 день", "for 1 day");
       $("rows").innerHTML =
-        row("Кімната", room.name) +
-        row("Час", useDay ? "весь день, 9:00–18:00" : plural(hours, "година", "години", "годин") + " × " + money(room.hour)) +
-        row("Днів", roomDays);
+        row(tr("Кімната", "Room"), room.name) +
+        row(tr("Час", "Time"), useDay ? tr("весь день, 9:00–18:00", "full day, 9:00–18:00") : plural(hours, "година", "години", "годин") + " × " + money(room.hour)) +
+        row(tr("Днів", "Days"), roomDays);
 
       if (useDay && hourly > room.day) {
-        showTip("Тариф на весь день вигідніший: економиш " + money((hourly - room.day) * roomDays) + ".");
+        showTip(tr("Тариф на весь день вигідніший: економиш ", "The full-day rate is better: you save ") + money((hourly - room.day) * roomDays) + ".");
       } else if (useDay) {
-        showTip("За цю ціну кімната твоя на весь день, з 9:00 до 18:00.");
+        showTip(tr("За цю ціну кімната твоя на весь день, з 9:00 до 18:00.", "At this price the room is yours all day, 9:00 to 18:00."));
       } else {
         const hoursLeft = Math.ceil(room.day / room.hour) - hours;
-        showTip(hoursLeft <= 2 ? "Ще " + plural(hoursLeft, "година", "години", "годин") + ", і вигідніше взяти весь день за " + money(room.day) + "." : "");
+        showTip(hoursLeft <= 2 ? tr("Ще ", "Add ") + plural(hoursLeft, "година", "години", "годин") + tr(", і вигідніше взяти весь день за ", " and the full day is the better deal at ") + money(room.day) + "." : "");
       }
 
       summaryText =
-        "Розрахунок вартості\n" +
-        "Кімната: " + room.name + "\n" +
-        "Час: " + (useDay ? "весь день (9:00–18:00)" : plural(hours, "година", "години", "годин")) + "\n" +
-        "Днів: " + roomDays + "\n" +
-        "Разом: " + money(total);
+        tr("Розрахунок вартості\n", "Price estimate\n") +
+        tr("Кімната: ", "Room: ") + room.name + "\n" +
+        tr("Час: ", "Time: ") + (useDay ? tr("весь день (9:00–18:00)", "full day (9:00–18:00)") : plural(hours, "година", "години", "годин")) + "\n" +
+        tr("Днів: ", "Days: ") + roomDays + "\n" +
+        tr("Разом: ", "Total: ") + money(total);
     }
 
     // =====================================================
     // 5. ДОПОМІЖНІ ФУНКЦІЇ
     // =====================================================
-    function money(n) { return "$" + n.toLocaleString("uk-UA"); }
+    function money(n) { return "$" + n.toLocaleString(LOCALE); }
     function row(a, b) { return '<div class="row"><span>' + a + "</span><b>" + b + "</b></div>"; }
 
     // Правильні закінчення: 1 день, 2 дні, 5 днів
+    const EN_WORDS = { "день": ["day", "days"], "місяць": ["month", "months"], "година": ["hour", "hours"] };
     function plural(n, one, few, many) {
+      if (LANG === "en") return n + " " + EN_WORDS[one][n === 1 ? 0 : 1];
       const m10 = n % 10, m100 = n % 100;
       let word = many;
       if (m10 === 1 && m100 !== 11) word = one;
@@ -659,11 +666,11 @@
       $("days").max = max;
       $("tickMax").textContent = max;
       if (days > max) { days = max; $("days").value = max; }
-      $("daysLabel").textContent = partial ? "Скільки днів працюватимеш до кінця місяця?" : "Скільки днів на місяць працюватимеш?";
+      $("daysLabel").textContent = partial ? tr("Скільки днів працюватимеш до кінця місяця?", "How many days will you work until month end?") : tr("Скільки днів на місяць працюватимеш?", "How many days a month will you work?");
 
       if (!$("partial").checked) $("partialInfo").innerHTML = "";
-      else if (!partial) $("partialInfo").innerHTML = "З 1-го числа рахується повний місяць";
-      else $("partialInfo").innerHTML = "До кінця місяця: <b>" + plural(partial.left, "день", "дні", "днів") + "</b> з " + partial.daysInMonth;
+      else if (!partial) $("partialInfo").innerHTML = tr("З 1-го числа рахується повний місяць", "Starting on the 1st counts as a full month");
+      else $("partialInfo").innerHTML = tr("До кінця місяця: <b>", "Until month end: <b>") + plural(partial.left, "день", "дні", "днів") + tr("</b> з ", "</b> of ") + partial.daysInMonth;
 
       showDays();
       render();
@@ -693,11 +700,11 @@
     $("copyBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(summaryText);
-        $("copyBtn").textContent = "Скопійовано ✓";
+        $("copyBtn").textContent = tr("Скопійовано ✓", "Copied ✓");
       } catch (e) {
-        $("copyBtn").textContent = "Не вдалося скопіювати";
+        $("copyBtn").textContent = tr("Не вдалося скопіювати", "Could not copy");
       }
-      setTimeout(() => ($("copyBtn").textContent = "Скопіювати розрахунок"), 2000);
+      setTimeout(() => ($("copyBtn").textContent = tr("Скопіювати розрахунок", "Copy the estimate")), 2000);
     });
 
     // Старт

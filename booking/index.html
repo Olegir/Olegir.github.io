@@ -276,7 +276,7 @@
       },
     };
     let lang = new URLSearchParams(location.search).get('lang');
-    try { lang = lang || localStorage.getItem('lang'); } catch { }
+    try { if (T[lang]) localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch { }
     if (!T[lang]) lang = /^(uk|ru)/i.test(navigator.language || 'uk') ? 'uk' : 'en';
     const t = key => T[lang][key];
 

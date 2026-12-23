@@ -23,7 +23,7 @@
   <script>
     (function () {
       var lang = new URLSearchParams(location.search).get('lang');
-      try { lang = lang || localStorage.getItem('lang'); } catch (e) {}
+      try { if (lang === 'uk' || lang === 'en') localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch (e) {}
       if (lang !== 'uk' && lang !== 'en') lang = /^(uk|ru)/i.test(navigator.language || 'uk') ? 'uk' : 'en';
       document.documentElement.lang = lang;
       document.documentElement.classList.add('js');
@@ -563,29 +563,29 @@
           </a>
           <a class="card narrow reveal" href="calculator/index.html">
             <div class="card-top"><span class="num">02</span><span class="open">↗</span></div>
-            <img class="shot" src="img/calculator.jpg" alt="Калькулятор тарифів / Pricing calculator" loading="lazy">
+            <img class="shot" lang="uk" src="img/calculator.jpg" alt="Калькулятор тарифів" loading="lazy"><img class="shot" lang="en" src="img/calculator-en.jpg" alt="Pricing calculator" loading="lazy">
             <div class="info">
               <h3><span lang="uk">Калькулятор тарифів</span><span lang="en">Pricing calculator</span></h3>
               <p><span lang="uk">Порівнює всі варіанти оплати робочого місця і показує найвигідніший.</span><span lang="en">Compares every way to pay for a desk and points out the cheapest.</span></p>
-              <div class="tags"><span class="tag">JavaScript</span><span class="tag"><span lang="uk">Порівняння тарифів</span><span lang="en">Interface in Ukrainian</span></span></div>
+              <div class="tags"><span class="tag">JavaScript</span><span class="tag"><span lang="uk">Порівняння тарифів</span><span lang="en">Price comparison</span></span></div>
             </div>
           </a>
           <a class="card half reveal" href="money-tracker/index.html">
             <div class="card-top"><span class="num">03</span><span class="open">↗</span></div>
-            <img class="shot" src="img/money-tracker.jpg" alt="Мані трекер із прикладом даних / Money tracker with sample data" loading="lazy">
+            <img class="shot" lang="uk" src="img/money-tracker.jpg" alt="Мані трекер із прикладом даних" loading="lazy"><img class="shot" lang="en" src="img/money-tracker-en.jpg" alt="Money tracker with sample data" loading="lazy">
             <div class="info">
               <h3><span lang="uk">Мані трекер</span><span lang="en">Money tracker</span></h3>
               <p><span lang="uk">Особистий бюджет із графіками та скануванням чеків. Встановлюється на Mac як застосунок.</span><span lang="en">A personal budget with charts and receipt scanning. Installs on a Mac like an app.</span></p>
-              <div class="tags"><span class="tag">PWA</span><span class="tag"><span lang="uk">Скан чеків</span><span lang="en">Receipt scanning</span></span><span class="tag"><span lang="uk">Графіки</span><span lang="en">Interface in Ukrainian</span></span></div>
+              <div class="tags"><span class="tag">PWA</span><span class="tag"><span lang="uk">Скан чеків</span><span lang="en">Receipt scanning</span></span><span class="tag"><span lang="uk">Графіки</span><span lang="en">Charts</span></span></div>
             </div>
           </a>
           <a class="card half reveal" href="kyiv-today/index.html">
             <div class="card-top"><span class="num">04</span><span class="open">↗</span></div>
-            <img class="shot" src="img/kyiv-today.jpg" alt="Дашборд «Київ сьогодні» / Kyiv Today dashboard" loading="lazy">
+            <img class="shot" lang="uk" src="img/kyiv-today.jpg" alt="Дашборд «Київ сьогодні»" loading="lazy"><img class="shot" lang="en" src="img/kyiv-today-en.jpg" alt="Kyiv Today dashboard" loading="lazy">
             <div class="info">
               <h3><span lang="uk">Київ сьогодні</span><span lang="en">Kyiv Today</span></h3>
               <p><span lang="uk">Погода на три дні, курс НБУ і конвертер валют. Дані оновлюються через відкриті API.</span><span lang="en">Three-day weather, official exchange rates and a converter, fed by open APIs.</span></p>
-              <div class="tags"><span class="tag">API</span><span class="tag"><span lang="uk">Дашборд</span><span lang="en">Interface in Ukrainian</span></span></div>
+              <div class="tags"><span class="tag">API</span><span class="tag"><span lang="uk">Дашборд</span><span lang="en">Dashboard</span></span></div>
             </div>
           </a>
           <a class="card wide reveal" href="https://github.com/Olegir/robot-companion" target="_blank" rel="noopener">

@@ -4,7 +4,9 @@
 (() => {
   // ---------- 1. Налаштування ----------
   const MONTHS_TO_SHOW = 6;
-  const MONTH_NAMES = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'];
+  const MONTH_NAMES = tr(
+    ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'гру'],
+    ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
 
   // ---------- 2. Стилі графіка (додаємо на сторінку з JavaScript) ----------
   const css = `
@@ -30,12 +32,12 @@
 
   // Короткий формат суми: 12 500 → "12,5 тис"
   function short(n) {
-    if (n >= 1000) return (Math.round(n / 100) / 10).toLocaleString('uk-UA') + ' тис';
-    return Math.round(n).toLocaleString('uk-UA');
+    if (n >= 1000) return (Math.round(n / 100) / 10).toLocaleString(LOCALE) + tr(' тис', 'k');
+    return Math.round(n).toLocaleString(LOCALE);
   }
 
   function full(n) {
-    return Math.round(n).toLocaleString('uk-UA') + ' ₴';
+    return Math.round(n).toLocaleString(LOCALE) + ' ₴';
   }
 
   // ---------- 4. ГОЛОВНЕ: рахуємо витрати й малюємо стовпчики ----------
@@ -65,7 +67,7 @@
     if (max === 0) {
       const p = document.createElement('p');
       p.className = 'empty';
-      p.textContent = 'Додай витрати, щоб побачити графік';
+      p.textContent = tr('Додай витрати, щоб побачити графік', 'Add expenses to see the chart');
       box.append(p);
       summary.textContent = '';
       return;
@@ -100,7 +102,7 @@
     // Середнє за місяці, у яких були витрати
     const withData = months.filter(m => m.total > 0);
     const avg = withData.reduce((s, m) => s + m.total, 0) / withData.length;
-    summary.textContent = 'Середньо: ' + full(avg) + ' на місяць · поточний місяць виділено';
+    summary.textContent = tr('Середньо: ', 'Average: ') + full(avg) + tr(' на місяць · поточний місяць виділено', ' a month · current month highlighted');
   }
 
   // Робимо функцію доступною для app.js і малюємо одразу
